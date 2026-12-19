@@ -9,3 +9,5 @@ staticfiles/
 balloon_shop/settings_prod.py
 backups/
 *.sql.gz
+*.sql.gz.age
+*.agekey

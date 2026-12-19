@@ -52,4 +52,9 @@ mv -- "$temporary" "$archive"
 find "$backup_dir" -maxdepth 1 -type f -name "${db_name}-????????T??????Z.sql.gz" \
     -mmin "+$((retention_days * 1440))" -delete
 
-printf 'Backup completed: %s\n' "$archive"
+printf 'Local backup completed: %s\n' "$archive"
+
+if [[ -n ${BACKUP_GIT_DIR:-} || -n ${BACKUP_AGE_RECIPIENTS:-} ]]; then
+    bash "$(dirname -- "$0")/upload_backup_git.sh" \
+        "$archive" "${BACKUP_GIT_DIR:-}" "${BACKUP_AGE_RECIPIENTS:-}"
+fi
