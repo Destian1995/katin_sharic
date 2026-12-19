@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Каталог — Катин Шарик{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-header__title" data-animate="fade-up">Каталог <span class="gradient-text">шаров</span></h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="catalog-layout">
+            <!-- Sidebar -->
+            <aside class="catalog-sidebar" data-animate="fade-right">
+                <div class="filter-card">
+                    <h3 class="filter-card__title">Поиск</h3>
+                    <form method="get" action="{% url 'shop:catalog' %}" class="search-form">
+                        <input type="text" name="q" placeholder="Найти шары..." value="{{ search_query }}" class="input">
+                        <button type="submit" class="btn btn--primary btn--icon"><i class="fas fa-search"></i></button>
+                    </form>
+                </div>
+
+                <div class="filter-card">
+                    <h3 class="filter-card__title">Категории</h3>
+                    <div class="filter-list">
+                        <a href="{% url 'shop:catalog' %}" class="filter-item {% if not current_category %}filter-item--active{% endif %}">
+                            Все
+                        </a>
+                        {% for cat in categories %}
+                        <a href="{% url 'shop:catalog' %}?category={{ cat.slug }}"
+                           class="filter-item {% if current_category == cat.slug %}filter-item--active{% endif %}">
+                            {{ cat.name }}
+                            <span class="filter-item__count">{{ cat.products.count }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="filter-card">
+                    <h3 class="filter-card__title">Сортировка</h3>
+                    <div class="filter-list">
+                        <a href="?{% if current_category %}category={{ current_category }}&{% endif %}sort=popular" class="filter-item {% if current_sort == 'popular' %}filter-item--active{% endif %}">Популярные</a>
+                        <a href="?{% if current_category %}category={{ current_category }}&{% endif %}sort=new" class="filter-item {% if current_sort == 'new' %}filter-item--active{% endif %}">Новинки</a>
+                        <a href="?{% if current_category %}category={{ current_category }}&{% endif %}sort=price_asc" class="filter-item {% if current_sort == 'price_asc' %}filter-item--active{% endif %}">Дешевле</a>
+                        <a href="?{% if current_category %}category={{ current_category }}&{% endif %}sort=price_desc" class="filter-item {% if current_sort == 'price_desc' %}filter-item--active{% endif %}">Дороже</a>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Products -->
+            <div class="catalog-products">
+                <div class="products-grid">
+                    {% for product in products %}
+                    {% include 'shop/_product_card.html' %}
+                    {% empty %}
+                    <div class="empty-state" data-animate="fade-up">
+                        <i class="fas fa-search"></i>
+                        <h3>Ничего не найдено</h3>
+                        <p>Попробуйте изменить фильтры или поисковый запрос</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

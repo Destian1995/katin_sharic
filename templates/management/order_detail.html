@@ -1,0 +1,119 @@
+{% extends 'management/base_mgmt.html' %}
+
+{% block title %}Заказ #{{ order.pk }}{% endblock %}
+{% block page_title %}Заказ #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="mgmt-order-grid">
+    <div class="mgmt-card">
+        <h3>Информация о заказе</h3>
+        <div class="mgmt-info-list">
+            <div class="mgmt-info-row">
+                <span>ФИО:</span><strong>{{ order.full_name }}</strong>
+            </div>
+            <div class="mgmt-info-row">
+                <span>Email:</span><strong>{{ order.email }}</strong>
+            </div>
+            <div class="mgmt-info-row">
+                <span>Телефон:</span><strong>{{ order.phone }}</strong>
+            </div>
+            <div class="mgmt-info-row">
+                <span>Адрес:</span><strong>{{ order.address }}</strong>
+            </div>
+            {% if order.comment %}
+            <div class="mgmt-info-row">
+                <span>Комментарий:</span><strong>{{ order.comment }}</strong>
+            </div>
+            {% endif %}
+            <div class="mgmt-info-row">
+                <span>Дата:</span><strong>{{ order.created_at|date:"d.m.Y H:i" }}</strong>
+            </div>
+            {% if order.delivery_zone_name %}
+            <div class="mgmt-info-row">
+                <span>Доставка:</span><strong>{{ order.delivery_zone_name }} — {{ order.delivery_price|floatformat:0 }} ₽{% if order.delivery_date or order.delivery_time %} | {{ order.delivery_date }} {{ order.delivery_time }}{% endif %}</strong>
+            </div>
+            {% endif %}
+            <div class="mgmt-info-row">
+                <span>Связь:</span><strong>{{ order.get_contact_method_display }}{% if order.messenger_contact %} — {{ order.messenger_contact }}{% endif %}</strong>
+            </div>
+            <div class="mgmt-info-row">
+                <span>Оплата:</span><strong>{{ order.get_payment_method_display }}</strong>
+            </div>
+        </div>
+
+        {% if order.sketch_image %}
+        <h3 style="margin-top: 24px;">Эскиз композиции</h3>
+        <div style="margin: 12px 0;">
+            <img src="{{ order.sketch_image.url }}" alt="Эскиз" style="max-width: 100%; border-radius: 12px; border: 1px solid var(--gray-light);">
+        </div>
+        {% endif %}
+
+        <h3 style="margin-top: 24px;">Товары</h3>
+        <div class="mgmt-table-wrap">
+            <table class="mgmt-table">
+                <thead>
+                    <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.product_name }}{% if item.selected_color %} <span style="color: var(--primary); font-size: 0.8rem;">({{ item.selected_color }})</span>{% endif %}</td>
+                        <td>{{ item.price|floatformat:0 }} ₽</td>
+                        <td>{{ item.quantity }}</td>
+                        <td><strong>{{ item.total_price|floatformat:0 }} ₽</strong></td>
+                    </tr>
+                    {% endfor %}
+                    {% for si in order.service_items.all %}
+                    <tr style="background: rgba(107, 203, 119, 0.05);">
+                        <td><i class="fas fa-magic" style="color: var(--primary);"></i> {{ si.service_name }}{% if si.note %} <small>({{ si.note }})</small>{% endif %}</td>
+                        <td>{{ si.price|floatformat:0 }} ₽</td>
+                        <td>{% if si.quantity > 1 %}{{ si.quantity }} шт.{% else %}Услуга{% endif %}</td>
+                        <td><strong>{{ si.total_price|floatformat:0 }} ₽</strong></td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="mgmt-table__total">
+                        <td colspan="3"><strong>Итого:</strong></td>
+                        <td><strong>{{ order.total_price|floatformat:0 }} ₽</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mgmt-card">
+        <h3>Изменить статус</h3>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <select name="status" class="input">
+                    <option value="new" {% if order.status == 'new' %}selected{% endif %}>Новый</option>
+                    <option value="paid" {% if order.status == 'paid' %}selected{% endif %}>Оплачен</option>
+                    <option value="processing" {% if order.status == 'processing' %}selected{% endif %}>В обработке</option>
+                    <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Отправлен</option>
+                    <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Доставлен</option>
+                    <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Отменён</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">
+                <i class="fas fa-save"></i> Сохранить статус
+            </button>
+        </form>
+
+        <div style="margin-top: 24px;">
+            <span class="mgmt-nav__label">Текущий статус</span>
+            <span class="order-status order-status--{{ order.status }}" style="font-size: 1.1rem; padding: 8px 20px;">
+                {{ order.get_status_display }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'accounts:mgmt_orders' %}" class="btn btn--outline" style="margin-top: 20px;">
+    <i class="fas fa-arrow-left"></i> Назад к заказам
+</a>
+<form method="post" action="{% url 'accounts:mgmt_order_delete' order.pk %}" class="inline-form" style="margin-top:20px; display:inline;" onsubmit="return confirm('Удалить заказ #{{ order.pk }}?')">
+    {% csrf_token %}
+    <button class="btn btn--danger"><i class="fas fa-trash"></i> Удалить заказ</button>
+</form
+</a>
+{% endblock %}

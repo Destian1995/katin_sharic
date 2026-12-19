@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказ оплачен — Катин Шарик{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container container--sm">
+        <div class="success-card" data-animate="zoom-in">
+            <div class="success-card__icon">
+                <div class="success-checkmark">
+                    <i class="fas fa-check"></i>
+                </div>
+            </div>
+            {% if order.payment_method == 'sbp' %}
+            <h1>Заказ оформлен!</h1>
+            <p class="success-card__order">Заказ <strong>#{{ order.pk }}</strong></p>
+            <p class="success-card__text">
+                Спасибо за заказ! Переведите <strong>{% widthratio order.total_price 1 1 %} ₽</strong> по СБП на номер телефона, который мы отправим вам.<br>
+                Мы свяжемся с вами по номеру <strong>{{ order.phone }}</strong> для подтверждения.
+            </p>
+            {% elif order.payment_method == 'cash' %}
+            <h1>Заказ оформлен!</h1>
+            <p class="success-card__order">Заказ <strong>#{{ order.pk }}</strong></p>
+            <p class="success-card__text">
+                Спасибо за заказ! Оплата наличными при встрече.<br>
+                Предоплата 50% переводится на карту.<br>
+                Мы свяжемся с вами по номеру <strong>{{ order.phone }}</strong> для уточнения деталей.
+            </p>
+            {% else %}
+            <h1>Заказ оплачен!</h1>
+            <p class="success-card__order">Заказ <strong>#{{ order.pk }}</strong></p>
+            <p class="success-card__text">
+                Спасибо за покупку! Мы уже начали готовить ваш заказ.
+                Информация о доставке отправлена на <strong>{{ order.email }}</strong>
+            </p>
+            {% endif %}
+
+            <div class="success-card__details">
+                <div class="summary-row">
+                    <span>Получатель:</span>
+                    <span>{{ order.full_name }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Телефон:</span>
+                    <span>{{ order.phone }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Адрес:</span>
+                    <span>{{ order.address }}</span>
+                </div>
+                <div class="summary-row summary-row--total">
+                    <span>Сумма:</span>
+                    <span>{{ order.total_price|floatformat:0 }} ₽</span>
+                </div>
+            </div>
+
+            <div class="success-card__actions">
+                <a href="{% url 'shop:catalog' %}" class="btn btn--primary btn--lg">
+                    <i class="fas fa-shopping-bag"></i> Продолжить покупки
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'accounts:profile' %}" class="btn btn--outline">Мои заказы</a>
+                {% endif %}
+            </div>
+
+            <div class="success-confetti" id="confetti"></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Confetti animation on success
+function createConfetti() {
+    const container = document.getElementById('confetti');
+    const colors = ['#ff6b8a', '#7c5cfc', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6b6b'];
+    for (let i = 0; i < 50; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + '%';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDelay = Math.random() * 3 + 's';
+        el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        container.appendChild(el);
+    }
+}
+createConfetti();
+</script>
+{% endblock %}

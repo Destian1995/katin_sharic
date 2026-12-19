@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — Катин Шарик{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container container--xs">
+        <div class="auth-card" data-animate="fade-up">
+            <div class="auth-card__header">
+                <h1>Регистрация</h1>
+                <p>Создайте аккаунт для удобных покупок</p>
+            </div>
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Логин</label>
+                    <input type="text" name="username" class="input" required placeholder="Придумайте логин">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" name="email" class="input" required placeholder="email@example.com">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Пароль</label>
+                    <input type="password" name="password" class="input" required placeholder="Минимум 8 символов">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Подтвердите пароль</label>
+                    <input type="password" name="password2" class="input" required placeholder="Повторите пароль">
+                </div>
+                <button type="submit" class="btn btn--primary btn--lg btn--block">
+                    <i class="fas fa-user-plus"></i> Зарегистрироваться
+                </button>
+            </form>
+
+            <div class="auth-card__footer">
+                Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'management/base_mgmt.html' %}
+
+{% block title %}Настройки сайта{% endblock %}
+{% block page_title %}Настройки сайта{% endblock %}
+
+{% block content %}
+<div class="mgmt-card">
+    <form method="post">
+        {% csrf_token %}
+
+        <h3><i class="fas fa-phone"></i> Контакты</h3>
+        <div class="mgmt-form-grid">
+            <div class="form-group">
+                <label>Телефон</label>
+                <input type="text" name="phone" class="input" value="{{ settings.phone }}">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" class="input" value="{{ settings.email }}">
+            </div>
+            <div class="form-group mgmt-form-full">
+                <label>Адрес</label>
+                <input type="text" name="address" class="input" value="{{ settings.address }}">
+            </div>
+        </div>
+
+        <h3 style="margin-top: 32px;"><i class="fas fa-share-alt"></i> Социальные сети</h3>
+        <div class="mgmt-form-grid">
+            <div class="form-group">
+                <label><i class="fab fa-vk"></i> ВКонтакте</label>
+                <input type="url" name="vk_link" class="input" value="{{ settings.vk_link }}" placeholder="https://vk.com/...">
+            </div>
+            <div class="form-group">
+                <label><i class="fab fa-telegram"></i> Telegram</label>
+                <input type="url" name="telegram_link" class="input" value="{{ settings.telegram_link }}" placeholder="https://t.me/...">
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-comment-dots"></i> Max</label>
+                <input type="url" name="max_link" class="input" value="{{ settings.max_link }}" placeholder="https://max.ru/...">
+            </div>
+        </div>
+
+        <h3 style="margin-top: 32px;"><i class="fas fa-info-circle"></i> О компании</h3>
+        <div class="form-group">
+            <label>Текст в футере</label>
+            <textarea name="about_text" class="input textarea">{{ settings.about_text }}</textarea>
+        </div>
+
+        <h3 style="margin-top: 32px;"><i class="fas fa-truck"></i> Тарифы доставки</h3>
+        <div class="mgmt-form-grid">
+            <div class="form-group">
+                <label>Дневной тариф с (час)</label>
+                <input type="number" name="delivery_day_start" class="input" value="{{ settings.delivery_day_start }}" min="0" max="23">
+                <small style="color: var(--gray);">Например: 9 (с 09:00)</small>
+            </div>
+            <div class="form-group">
+                <label>Дневной тариф до (час)</label>
+                <input type="number" name="delivery_day_end" class="input" value="{{ settings.delivery_day_end }}" min="0" max="23">
+                <small style="color: var(--gray);">Например: 21 (до 21:00). Вне этого диапазона — ночной тариф</small>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 32px;"><i class="fas fa-broom"></i> Автоочистка заказов</h3>
+        <div class="mgmt-form-grid">
+            <div class="form-group">
+                <label>Удалять заказы старше (дней)</label>
+                <input type="number" name="orders_auto_delete_days" class="input" value="{{ settings.orders_auto_delete_days }}" min="0" placeholder="0">
+                <small style="color: var(--gray);">0 = не удалять автоматически. Рекомендуем: 90 или 180 дней</small>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 32px;"><i class="fab fa-vk"></i> Авторизация через ВКонтакте</h3>
+        <div class="mgmt-form-grid">
+            <div class="form-group">
+                <label>VK App ID</label>
+                <input type="text" name="vk_app_id" class="input" value="{{ settings.vk_app_id }}" placeholder="12345678">
+                <small style="color: var(--gray);">ID приложения с <a href="https://id.vk.com/about/business/go" target="_blank">id.vk.com</a></small>
+            </div>
+            <div class="form-group">
+                <label>VK Secret Key</label>
+                <input type="text" name="vk_app_secret" class="input" value="{{ settings.vk_app_secret }}" placeholder="AbCdEf123...">
+                <small style="color: var(--gray);">Защищённый ключ приложения</small>
+            </div>
+        </div>
+        <div style="padding: 12px; background: rgba(124,92,252,0.06); border-radius: 10px; margin-bottom: 12px;">
+            <strong style="font-size: 0.9rem;">Redirect URI для настроек VK-приложения:</strong><br>
+            <code style="font-size: 0.85rem; color: var(--accent);">https://ВАШ_ДОМЕН/social/complete/vk-oauth2/</code><br>
+            <small style="color: var(--gray);">Для локальной разработки: http://localhost:8000/social/complete/vk-oauth2/</small>
+        </div>
+
+        <h3 style="margin-top: 32px;"><i class="fab fa-vk"></i> Уведомления о заказах в VK</h3>
+        <div class="mgmt-form-grid">
+            <div class="form-group mgmt-form-full">
+                <label class="mgmt-checkbox">
+                    <input type="checkbox" name="vk_notify_enabled" {% if settings.vk_notify_enabled %}checked{% endif %}>
+                    <span>Включить уведомления в VK</span>
+                </label>
+            </div>
+            <div class="form-group">
+                <label>Токен сообщества VK</label>
+                <input type="text" name="vk_bot_token" class="input" value="{{ settings.vk_bot_token }}" placeholder="vk1.a.xxxxx...">
+                <small style="color: var(--gray);">Управление сообществом → Работа с API → Создать ключ (с правом на сообщения)</small>
+            </div>
+            <div class="form-group">
+                <label>ID чата / беседы</label>
+                <input type="text" name="vk_chat_id" class="input" value="{{ settings.vk_chat_id }}" placeholder="2000000001">
+                <small style="color: var(--gray);">user_id для личных сообщений (push-уведомления). Несколько через запятую: 123456, 789012</small>
+            </div>
+        </div>
+
+        <div class="mgmt-form-actions">
+            <button type="submit" class="btn btn--primary btn--lg">
+                <i class="fas fa-save"></i> Сохранить настройки
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Личный кабинет — Катин Шарик{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-header__title" data-animate="fade-up"><i class="fas fa-user-circle"></i> Личный <span class="gradient-text">кабинет</span></h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="profile-layout">
+            <!-- Profile Card -->
+            <div class="profile-card" data-animate="fade-right">
+                <div class="profile-card__avatar">
+                    <div class="avatar-circle">
+                        {{ user.first_name|first|default:user.username|first|upper }}
+                    </div>
+                </div>
+                <h2 class="profile-card__name">
+                    {{ user.get_full_name|default:user.username }}
+                </h2>
+                <p class="profile-card__email">{{ user.email }}</p>
+
+                <div class="profile-card__stats">
+                    <div class="stat">
+                        <span class="stat__value">{{ orders.count }}</span>
+                        <span class="stat__label">Заказов</span>
+                    </div>
+                </div>
+
+                <a href="{% url 'accounts:edit_profile' %}" class="btn btn--outline btn--block">
+                    <i class="fas fa-edit"></i> Редактировать профиль
+                </a>
+                <a href="{% url 'accounts:logout' %}" class="btn btn--ghost btn--block">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </a>
+            </div>
+
+            <!-- Orders -->
+            <div class="profile-orders" data-animate="fade-up">
+                <h2 class="profile-orders__title">Мои заказы</h2>
+                {% if orders %}
+                <div class="orders-list">
+                    {% for order in orders %}
+                    <div class="order-card">
+                        <div class="order-card__header">
+                            <span class="order-card__id">Заказ #{{ order.pk }}</span>
+                            <span class="order-card__date">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+                            <span class="order-status order-status--{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="order-card__items">
+                            {% for item in order.items.all %}
+                            <div class="order-item">
+                                <span>{{ item.product_name }} × {{ item.quantity }}</span>
+                                <span>{{ item.total_price|floatformat:0 }} ₽</span>
+                            </div>
+                            {% endfor %}
+                            {% for si in order.service_items.all %}
+                            <div class="order-item" style="color: var(--success);">
+                                <span><i class="fas fa-magic"></i> {{ si.service_name }}</span>
+                                <span>{{ si.price|floatformat:0 }} ₽</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="order-card__footer">
+                            <span class="order-card__total">Итого: {{ order.total_price|floatformat:0 }} ₽</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-state__icon">📦</div>
+                    <h3>Заказов пока нет</h3>
+                    <p>Самое время что-нибудь заказать!</p>
+                    <a href="{% url 'shop:catalog' %}" class="btn btn--primary">Перейти в каталог</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

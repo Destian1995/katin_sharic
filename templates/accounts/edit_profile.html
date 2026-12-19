@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактирование профиля — Катин Шарик{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-header__title" data-animate="fade-up"><i class="fas fa-edit"></i> Редактирование <span class="gradient-text">профиля</span></h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container--xs">
+        <!-- Profile info -->
+        <div class="auth-card" data-animate="fade-up">
+            <h3 style="margin-bottom: 20px;"><i class="fas fa-user"></i> Личные данные</h3>
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="profile">
+                <div class="form-group">
+                    <label><i class="fas fa-at"></i> Логин</label>
+                    <input type="text" name="username" class="input" value="{{ user.username }}" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Имя</label>
+                    <input type="text" name="first_name" class="input" value="{{ user.first_name }}" placeholder="Имя">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Фамилия</label>
+                    <input type="text" name="last_name" class="input" value="{{ user.last_name }}" placeholder="Фамилия">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" name="email" class="input" value="{{ user.email }}" placeholder="email@example.com">
+                </div>
+                <button type="submit" class="btn btn--primary btn--lg btn--block">
+                    <i class="fas fa-save"></i> Сохранить данные
+                </button>
+            </form>
+        </div>
+
+        <!-- Change password -->
+        <div class="auth-card" data-animate="fade-up" style="margin-top: 24px;">
+            <h3 style="margin-bottom: 20px;"><i class="fas fa-lock"></i> Сменить пароль</h3>
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="password">
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Новый пароль</label>
+                    <input type="password" name="new_password" class="input" required minlength="6" placeholder="Минимум 6 символов">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Подтвердите новый пароль</label>
+                    <input type="password" name="new_password2" class="input" required placeholder="Повторите новый пароль">
+                </div>
+                <button type="submit" class="btn btn--primary btn--lg btn--block">
+                    <i class="fas fa-key"></i> Сменить пароль
+                </button>
+            </form>
+        </div>
+
+        <a href="{% url 'accounts:profile' %}" class="btn btn--outline btn--block" style="margin-top: 16px;">Назад в профиль</a>
+    </div>
+</section>
+{% endblock %}

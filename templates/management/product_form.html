@@ -1,0 +1,127 @@
+{% extends 'management/base_mgmt.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="mgmt-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mgmt-form-grid">
+            <div class="form-group mgmt-form-full">
+                <label>Название *</label>
+                <input type="text" name="name" class="input" required value="{{ product.name|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Категория *</label>
+                <select name="category" class="input" required>
+                    <option value="">Выберите категорию</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.pk }}" {% if product.category_id == cat.pk %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Цена (₽) *</label>
+                <input type="number" name="price" class="input" required step="0.01" min="0" value="{{ product.price|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Старая цена (₽)</label>
+                <input type="number" name="old_price" class="input" step="0.01" min="0" value="{{ product.old_price|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Размер</label>
+                <input type="text" name="size" class="input" value="{{ product.size|default:'' }}" placeholder="30 см, 90 см...">
+            </div>
+            <div class="form-group">
+                <label>Страна-производитель</label>
+                <input type="text" name="country" class="input" value="{{ product.country|default:'' }}" placeholder="Россия, Китай...">
+            </div>
+            <div class="form-group mgmt-form-full">
+                <label>Доступные цвета</label>
+                <input type="text" name="colors" class="input" value="{{ product.colors|default:'' }}" placeholder="красный, синий, золотой, розовый">
+                <small style="color: var(--gray);">Через запятую</small>
+            </div>
+
+            <div class="form-group">
+                <label>Изображение</label>
+                <input type="file" name="image" class="input" accept="image/*">
+                {% if product.image %}
+                <div class="mgmt-current-image">
+                    <img src="{{ product.image.url }}" alt="">
+                    <span>Текущее фото</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group mgmt-form-full">
+                <label>Описание</label>
+                <textarea name="description" class="input textarea">{{ product.description|default:'' }}</textarea>
+            </div>
+
+            {% if product %}
+            <div class="form-group mgmt-form-full">
+                <label><i class="fas fa-palette"></i> Цвета товара (фото для каждого цвета)</label>
+                <small style="color: var(--gray);">Управление цветами доступно в <a href="/admin/shop/product/{{ product.pk }}/change/" target="_blank">Django-админке</a> (раздел «Цвета товара» внизу формы)</small>
+                {% if product.color_variants.all %}
+                <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                    {% for cv in product.color_variants.all %}
+                    <div style="text-align: center;">
+                        <img src="{{ cv.image.url }}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                        <div style="font-size: 0.75rem; font-weight: 600;">{{ cv.name }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="color: var(--gray); margin-top: 4px;">Цвета не добавлены</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="form-group mgmt-form-full">
+                <div class="mgmt-checkboxes">
+                    <label class="mgmt-checkbox">
+                        <input type="checkbox" name="is_available" {% if product.is_available or not product %}checked{% endif %}>
+                        <span>В наличии</span>
+                    </label>
+                    <label class="mgmt-checkbox">
+                        <input type="checkbox" name="is_hit" {% if product.is_hit %}checked{% endif %}>
+                        <span>Хит продаж</span>
+                    </label>
+                    <label class="mgmt-checkbox">
+                        <input type="checkbox" name="is_new" {% if product.is_new %}checked{% endif %}>
+                        <span>Новинка</span>
+                    </label>
+                </div>
+            </div>
+
+            {% if services %}
+            <div class="form-group mgmt-form-full">
+                <label><i class="fas fa-magic"></i> Доступные услуги для этого товара</label>
+                <div class="mgmt-checkboxes" style="margin-top: 8px;">
+                    {% for svc in services %}
+                    <label class="mgmt-checkbox">
+                        <input type="checkbox" name="services" value="{{ svc.pk }}"
+                               {% if product and svc in product.available_services.all %}checked{% endif %}>
+                        <span><i class="{{ svc.icon }}"></i> {{ svc.name }} ({{ svc.price|floatformat:0 }} ₽)</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <small style="color: var(--gray);">Отметьте услуги, которые можно заказать с этим товаром (напр. сборка арки, фонтана)</small>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="mgmt-form-actions">
+            <button type="submit" class="btn btn--primary btn--lg">
+                <i class="fas fa-save"></i> Сохранить
+            </button>
+            <a href="{% url 'accounts:mgmt_products' %}" class="btn btn--outline">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

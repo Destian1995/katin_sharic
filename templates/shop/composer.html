@@ -1,0 +1,1202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Редактор композиции — Катин Шарик{% endblock %}
+
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-header__title" data-animate="fade-up"><i class="fas fa-paint-brush"></i> Редактор <span class="gradient-text">композиции</span></h1>
+        <p style="color: var(--gray); margin-top: 8px;">Создайте эскиз, выберите шары и оформите заказ</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Visual Editor -->
+        <div class="editor-card" data-animate="fade-up">
+            <div class="editor-toolbar">
+                <div class="editor-toolbar__row">
+                    <div class="editor-toolbar__group">
+                        <label>Форма:</label>
+                        <button class="editor-tool active" data-shape="balloon" title="Шар"><i class="fas fa-circle"></i></button>
+                        <button class="editor-tool" data-shape="heart" title="Сердце"><i class="fas fa-heart"></i></button>
+                        <button class="editor-tool" data-shape="star" title="Звезда"><i class="fas fa-star"></i></button>
+                        <button class="editor-tool" data-shape="number" title="Цифра"><b>1</b></button>
+                    </div>
+                    <div class="editor-toolbar__group" id="editorDigitGroup" style="display:none;">
+                        <label>Цифра:</label>
+                        <div class="editor-digits">
+                            <button class="editor-digit active" data-digit="0">0</button>
+                            <button class="editor-digit" data-digit="1">1</button>
+                            <button class="editor-digit" data-digit="2">2</button>
+                            <button class="editor-digit" data-digit="3">3</button>
+                            <button class="editor-digit" data-digit="4">4</button>
+                            <button class="editor-digit" data-digit="5">5</button>
+                            <button class="editor-digit" data-digit="6">6</button>
+                            <button class="editor-digit" data-digit="7">7</button>
+                            <button class="editor-digit" data-digit="8">8</button>
+                            <button class="editor-digit" data-digit="9">9</button>
+                        </div>
+                    </div>
+                    <div class="editor-toolbar__group">
+                        <label>Материал:</label>
+                        <select class="input editor-select" id="editorMaterial">
+                            {% for m in editor_materials %}
+                            <option value="{{ m.code }}">{{ m.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="editor-toolbar__group">
+                        <label>Размер:</label>
+                        <select class="input editor-select" id="editorSizeSelect">
+                            {% for s in editor_sizes %}
+                            <option value="{{ s.value }}" {% if s.value == 30 %}selected{% endif %}>{{ s.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="editor-toolbar__row">
+                    <div class="editor-toolbar__group">
+                        <label>Цвет шара:</label>
+                        <div class="editor-colors" id="editorColors">
+                            {% for c in editor_colors %}
+                            <button class="editor-color{% if forloop.first %} active{% endif %}" data-color="{{ c.hex_code }}" style="background:{{ c.hex_code }}{% if c.hex_code == '#ffffff' %}; border:2px solid #ccc;{% endif %}" title="{{ c.name }}"></button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="editor-toolbar__row">
+                    <div class="editor-toolbar__group">
+                        <label>Надпись:</label>
+                        <input type="text" class="input editor-label-input" id="editorLabelText" placeholder="Текст на шаре..." maxlength="20">
+                    </div>
+                    <div class="editor-toolbar__group">
+                        <label>Цвет текста:</label>
+                        <div class="editor-colors editor-colors--sm">
+                            <button class="editor-text-color active" data-tcolor="#ffffff" style="background:#ffffff; border:2px solid #ccc;"></button>
+                            <button class="editor-text-color" data-tcolor="#000000" style="background:#000000"></button>
+                            <button class="editor-text-color" data-tcolor="#ffd700" style="background:#ffd700"></button>
+                            <button class="editor-text-color" data-tcolor="#ff6b8a" style="background:#ff6b8a"></button>
+                            <button class="editor-text-color" data-tcolor="#7c5cfc" style="background:#7c5cfc"></button>
+                            <button class="editor-text-color" data-tcolor="#4d96ff" style="background:#4d96ff"></button>
+                        </div>
+                    </div>
+                    <div class="editor-toolbar__group">
+                        <button class="editor-tool" id="editorUndo" title="Отменить"><i class="fas fa-undo"></i></button>
+                        <button class="editor-tool" id="editorClear" title="Очистить всё"><i class="fas fa-trash"></i></button>
+                        <button class="editor-tool" id="editorText" title="Добавить отдельный текст"><i class="fas fa-font"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="editor-recs" id="editorRecs" style="display:none;">
+                <h4><i class="fas fa-lightbulb"></i> Рекомендации по вашей композиции</h4>
+                <div class="editor-recs__list" id="editorRecsList"></div>
+            </div>
+
+            <div class="editor-canvas-wrap">
+                <canvas id="editorCanvas" width="1200" height="600"></canvas>
+                <div class="editor-canvas-hint" id="editorHint">Клик — поставить шар. Клик на шар — выбрать и переместить. Двойной клик — удалить. Esc — отменить выбор.</div>
+            </div>
+
+            <div class="editor-actions">
+                <button class="btn btn--primary btn--lg" id="editorSave">
+                    <i class="fas fa-save"></i> Сохранить эскиз
+                </button>
+                <span class="editor-save-status" id="editorStatus"></span>
+            </div>
+
+            <!-- Saved sketches -->
+            <div class="editor-saved" id="editorSaved">
+                <h4><i class="fas fa-images"></i> Сохранённые эскизы</h4>
+                <p class="editor-saved__hint">Выбранный эскиз будет приложен к заказу</p>
+                <div class="editor-saved__list" id="editorSavedList"></div>
+            </div>
+        </div>
+
+        <!-- Products + Summary below editor -->
+        <div class="composer-layout" style="margin-top: 32px;">
+            <div class="composer-picker" data-animate="fade-up">
+                <h3 style="margin-bottom: 12px;"><i class="fas fa-box-open"></i> Выберите шары для заказа</h3>
+                <div class="composer-toolbar">
+                    <div class="composer-toolbar__search">
+                        <input type="text" class="input" placeholder="Найти шары..." id="composerSearch">
+                    </div>
+                    <div class="composer-toolbar__cats">
+                        <a href="#" class="composer-cat-btn composer-cat-btn--active" data-cat="all">Все</a>
+                        {% for cat in categories %}
+                        <a href="#" class="composer-cat-btn" data-cat="{{ cat.pk }}">{{ cat.name }}</a>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="composer-products" id="composerProducts">
+                    {% for product in products %}
+                    <div class="composer-product-item" data-id="{{ product.pk }}" data-cat="{{ product.category.pk }}" data-name="{{ product.name|lower }}" data-price="{{ product.price }}">
+                        <div class="composer-product-item__img">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                            {% else %}
+                            <i class="fas fa-image"></i>
+                            {% endif %}
+                        </div>
+                        <div class="composer-product-item__info">
+                            <span class="composer-product-item__name">{{ product.name }}</span>
+                            <span class="composer-product-item__price">{{ product.price|floatformat:0 }} ₽</span>
+                        </div>
+                        <button class="btn btn--primary btn--sm composer-add-btn" data-id="{{ product.pk }}">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="composer-summary" data-animate="fade-left">
+                <div class="summary-card composer-sticky">
+                    <h3><i class="fas fa-palette"></i> Ваша композиция</h3>
+                    <div class="composer-items" id="composerItems">
+                        <div class="composer-empty" id="composerEmpty">
+                            <div style="font-size: 2.5rem; margin-bottom: 8px;">🎈</div>
+                            <p>Добавьте шары из списка</p>
+                        </div>
+                    </div>
+
+                    <div class="composer-services" id="composerGlobalServices" style="display: none;">
+                        <h4 class="composer-services__title"><i class="fas fa-star"></i> Услуги</h4>
+                        <div class="composer-services__list" id="composerGlobalServicesList"></div>
+                    </div>
+
+                    <div class="composer-total" id="composerTotal" style="display: none;">
+                        <div class="summary-row">
+                            <span>Товары:</span>
+                            <span id="composerCount">0</span>
+                        </div>
+                        <div class="summary-row" id="composerServicesRow" style="display: none;">
+                            <span>Услуги:</span>
+                            <span id="composerServicesPrice">0 ₽</span>
+                        </div>
+                        <div class="summary-row summary-row--total">
+                            <span>Итого:</span>
+                            <span id="composerPrice" class="gradient-text" style="font-size: 1.4rem;">0 ₽</span>
+                        </div>
+                        <button class="btn btn--primary btn--lg btn--block" id="composerToCart">
+                            <i class="fas fa-cart-plus"></i> Добавить всё в корзину
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const products = {{ products_json|safe }};
+    const allServices = {{ services_json|safe }};
+    const composition = {}; // { id: { ...product, qty, itemServices: {svcId: true} } }
+    const globalServices = {}; // { svcId: service }
+    const itemsEl = document.getElementById('composerItems');
+    const emptyEl = document.getElementById('composerEmpty');
+    const totalEl = document.getElementById('composerTotal');
+    const globalSvcEl = document.getElementById('composerGlobalServices');
+    const globalSvcListEl = document.getElementById('composerGlobalServicesList');
+
+    // === Add product ===
+    document.getElementById('composerProducts').addEventListener('click', function(e) {
+        const btn = e.target.closest('.composer-add-btn');
+        if (!btn) return;
+        e.preventDefault();
+        const id = btn.dataset.id;
+        if (composition[id]) {
+            composition[id].qty++;
+        } else {
+            const prod = products.find(p => p.id == id);
+            if (prod) composition[id] = { ...prod, qty: 1, itemServices: {} };
+        }
+        renderAll();
+        btn.innerHTML = '<i class="fas fa-check"></i>';
+        setTimeout(() => { btn.innerHTML = '<i class="fas fa-plus"></i>'; }, 500);
+    });
+
+    // === Filters ===
+    document.querySelectorAll('[data-cat]').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelectorAll('[data-cat]').forEach(l => l.classList.remove('composer-cat-btn--active'));
+            this.classList.add('composer-cat-btn--active');
+            const cat = this.dataset.cat;
+            document.querySelectorAll('.composer-product-item').forEach(item => {
+                item.style.display = (cat === 'all' || item.dataset.cat === cat) ? '' : 'none';
+            });
+        });
+    });
+
+    document.getElementById('composerSearch').addEventListener('input', function(e) {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll('.composer-product-item').forEach(item => {
+            item.style.display = item.dataset.name.includes(q) ? '' : 'none';
+        });
+        document.querySelectorAll('[data-cat]').forEach(l => l.classList.remove('composer-cat-btn--active'));
+        document.querySelector('[data-cat="all"]').classList.add('composer-cat-btn--active');
+    });
+
+    // === Get services available for a product ===
+    function getServicesForProduct(productId) {
+        const prod = composition[productId];
+        if (!prod || !prod.services) return [];
+        return allServices.filter(s => prod.services.includes(s.id));
+    }
+
+    // === Get all available services across composition ===
+    function getAllAvailableServices() {
+        const ids = new Set();
+        Object.values(composition).forEach(item => {
+            (item.services || []).forEach(sid => ids.add(sid));
+        });
+        return allServices.filter(s => ids.has(s.id));
+    }
+
+    // === Render ===
+    function renderAll() {
+        const ids = Object.keys(composition);
+        if (ids.length === 0) {
+            emptyEl.style.display = '';
+            totalEl.style.display = 'none';
+            globalSvcEl.style.display = 'none';
+            itemsEl.querySelectorAll('.composer-line').forEach(el => el.remove());
+            return;
+        }
+
+        emptyEl.style.display = 'none';
+        totalEl.style.display = '';
+        itemsEl.querySelectorAll('.composer-line').forEach(el => el.remove());
+
+        ids.forEach(id => {
+            const item = composition[id];
+            const lineTotal = item.price * item.qty;
+            const itemSvcs = getServicesForProduct(id);
+            const hasServices = itemSvcs.length > 0;
+            const svcOpen = Object.keys(item.itemServices).length > 0;
+
+            let svcHtml = '';
+            if (hasServices) {
+                svcHtml = `
+                    <div class="composer-line__svc-toggle">
+                        <button class="composer-svc-btn" data-toggle-svc="${id}">
+                            <i class="fas fa-magic"></i> Услуги (${itemSvcs.length})
+                        </button>
+                    </div>
+                    <div class="composer-line__services" id="svc-${id}" style="display: ${svcOpen ? 'block' : 'none'};">
+                        ${itemSvcs.map(s => `
+                            <label class="composer-line-svc">
+                                <input type="checkbox" data-item-svc="${id}" data-svc-id="${s.id}"
+                                       ${item.itemServices[s.id] ? 'checked' : ''}>
+                                <span><i class="${s.icon}"></i> ${s.name}</span>
+                                <em>${s.pricing_type === 'per_unit'
+                                    ? Math.round(s.price).toLocaleString('ru-RU') + ' ₽/шт = ' + Math.round(s.price * item.qty).toLocaleString('ru-RU') + ' ₽'
+                                    : Math.round(s.price).toLocaleString('ru-RU') + ' ₽'}</em>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            const line = document.createElement('div');
+            line.className = 'composer-line';
+            line.innerHTML = `
+                <div class="composer-line__header">
+                    <div class="composer-line__info">
+                        <strong>${item.name}</strong>
+                        <span>${item.price.toLocaleString('ru-RU')} ₽ / шт</span>
+                    </div>
+                    <button class="composer-line__remove" data-comp-id="${id}"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="composer-line__controls">
+                    <div class="quantity-selector quantity-selector--mini">
+                        <button class="quantity-btn" data-action="minus" data-comp-id="${id}">−</button>
+                        <input type="number" value="${item.qty}" min="1" max="99" class="quantity-input" data-comp-id="${id}">
+                        <button class="quantity-btn" data-action="plus" data-comp-id="${id}">+</button>
+                    </div>
+                    <span class="composer-line__total">${Math.round(lineTotal).toLocaleString('ru-RU')} ₽</span>
+                </div>
+                ${svcHtml}
+            `;
+            itemsEl.appendChild(line);
+        });
+
+        renderGlobalServices();
+        updateTotals();
+    }
+
+    // === Global services ===
+    function renderGlobalServices() {
+        const available = getAllAvailableServices();
+        // Clean removed
+        Object.keys(globalServices).forEach(sid => {
+            if (!available.find(s => s.id == sid)) delete globalServices[sid];
+        });
+
+        if (available.length === 0) { globalSvcEl.style.display = 'none'; return; }
+
+        globalSvcEl.style.display = '';
+        globalSvcListEl.innerHTML = '';
+
+        available.forEach(s => {
+            const checked = globalServices[s.id] ? 'checked' : '';
+            const card = document.createElement('label');
+            card.className = 'composer-service-item';
+            card.innerHTML = `
+                <input type="checkbox" data-global-svc="${s.id}" ${checked}>
+                <div class="composer-service-item__card">
+                    <div class="composer-service-item__icon"><i class="${s.icon}"></i></div>
+                    <div class="composer-service-item__info">
+                        <strong>${s.name}</strong>
+                        <span>${s.description || ''}</span>
+                    </div>
+                    <div class="composer-service-item__price">${Math.round(s.price).toLocaleString('ru-RU')} ₽${s.pricing_type === 'per_unit' ? '/шт' : ''}</div>
+                </div>
+            `;
+            globalSvcListEl.appendChild(card);
+        });
+    }
+
+    // === Events ===
+    // Toggle per-item service panel
+    itemsEl.addEventListener('click', function(e) {
+        const toggleBtn = e.target.closest('[data-toggle-svc]');
+        if (toggleBtn) {
+            const id = toggleBtn.dataset.toggleSvc;
+            const panel = document.getElementById('svc-' + id);
+            if (panel) panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            return;
+        }
+
+        const btn = e.target.closest('[data-comp-id]');
+        if (!btn) return;
+        const id = btn.dataset.compId;
+        if (!composition[id]) return;
+
+        if (btn.classList.contains('composer-line__remove')) {
+            delete composition[id];
+        } else if (btn.dataset.action === 'plus') {
+            composition[id].qty = Math.min(composition[id].qty + 1, 99);
+        } else if (btn.dataset.action === 'minus') {
+            composition[id].qty--;
+            if (composition[id].qty <= 0) delete composition[id];
+        }
+        renderAll();
+    });
+
+    // Per-item service checkbox
+    itemsEl.addEventListener('change', function(e) {
+        if (!e.target.dataset.itemSvc) return;
+        const prodId = e.target.dataset.itemSvc;
+        const svcId = e.target.dataset.svcId;
+        if (e.target.checked) {
+            composition[prodId].itemServices[svcId] = true;
+        } else {
+            delete composition[prodId].itemServices[svcId];
+        }
+        updateTotals();
+    });
+
+    // Global service checkbox
+    globalSvcListEl.addEventListener('change', function(e) {
+        if (!e.target.dataset.globalSvc) return;
+        const sid = e.target.dataset.globalSvc;
+        if (e.target.checked) {
+            const svc = allServices.find(s => s.id == sid);
+            if (svc) globalServices[sid] = svc;
+        } else {
+            delete globalServices[sid];
+        }
+        updateTotals();
+    });
+
+    // Manual qty
+    itemsEl.addEventListener('input', function(e) {
+        if (!e.target.classList.contains('quantity-input')) return;
+        const id = e.target.dataset.compId;
+        if (!composition[id]) return;
+        let val = parseInt(e.target.value) || 0;
+        if (val <= 0) { delete composition[id]; renderAll(); return; }
+        if (val > 99) val = 99;
+        composition[id].qty = val;
+        renderAll();
+    });
+
+    // === Totals ===
+    function calcServicePrice(svc, productQty) {
+        if (svc.pricing_type === 'per_unit') return svc.price * productQty;
+        return svc.price;
+    }
+
+    function updateTotals() {
+        const ids = Object.keys(composition);
+        let productsTotal = 0, totalQty = 0, servicesTotal = 0;
+
+        ids.forEach(id => {
+            const item = composition[id];
+            productsTotal += item.price * item.qty;
+            totalQty += item.qty;
+            // Per-item services — per_unit multiply by this product's qty
+            Object.keys(item.itemServices).forEach(sid => {
+                const svc = allServices.find(s => s.id == sid);
+                if (svc) servicesTotal += calcServicePrice(svc, item.qty);
+            });
+        });
+
+        // Global services — per_unit multiply by total qty
+        Object.values(globalServices).forEach(s => {
+            servicesTotal += calcServicePrice(s, totalQty);
+        });
+
+        document.getElementById('composerCount').textContent = ids.length + ' поз. / ' + totalQty + ' шт.';
+
+        const svcRow = document.getElementById('composerServicesRow');
+        if (servicesTotal > 0) {
+            svcRow.style.display = '';
+            document.getElementById('composerServicesPrice').textContent = Math.round(servicesTotal).toLocaleString('ru-RU') + ' ₽';
+        } else {
+            svcRow.style.display = 'none';
+        }
+
+        document.getElementById('composerPrice').textContent = Math.round(productsTotal + servicesTotal).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    // === Add to cart ===
+    document.getElementById('composerToCart').addEventListener('click', async function() {
+        const btn = this;
+        const ids = Object.keys(composition);
+        if (ids.length === 0) return;
+
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Добавляем...';
+        btn.disabled = true;
+        const headers = { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() };
+
+        // Add products
+        for (const id of ids) {
+            await fetch('/cart/add/', {
+                method: 'POST', headers,
+                body: JSON.stringify({ product_id: id, quantity: composition[id].qty }),
+            });
+        }
+
+        // Add per-item services
+        const addedSvcIds = new Set();
+        for (const id of ids) {
+            for (const sid of Object.keys(composition[id].itemServices)) {
+                if (!addedSvcIds.has(sid)) {
+                    const svc = allServices.find(s => s.id == sid);
+                    const qty = svc && svc.pricing_type === 'per_unit' ? composition[id].qty : 1;
+                    await fetch('/cart/add-service/', {
+                        method: 'POST', headers,
+                        body: JSON.stringify({ service_id: sid, quantity: qty, note: composition[id].name }),
+                    });
+                    addedSvcIds.add(sid);
+                }
+            }
+        }
+
+        // Add global services
+        let totalQty = 0;
+        ids.forEach(id => { totalQty += composition[id].qty; });
+        for (const sid of Object.keys(globalServices)) {
+            if (!addedSvcIds.has(sid)) {
+                const svc = globalServices[sid];
+                const qty = svc.pricing_type === 'per_unit' ? totalQty : 1;
+                await fetch('/cart/add-service/', {
+                    method: 'POST', headers,
+                    body: JSON.stringify({ service_id: sid, quantity: qty, note: 'На всю композицию' }),
+                });
+            }
+        }
+
+        showToast('Композиция добавлена в корзину!');
+        btn.innerHTML = '<i class="fas fa-check"></i> Добавлено!';
+        setTimeout(() => { window.location.href = '/cart/'; }, 1000);
+    });
+
+    function getCSRFToken() {
+        const input = document.querySelector('[name=csrfmiddlewaretoken]');
+        if (input) return input.value;
+        const cookie = document.cookie.split('; ').find(c => c.startsWith('csrftoken='));
+        return cookie ? cookie.split('=')[1] : '';
+    }
+})();
+
+// === Visual Editor (2D Realistic) ===
+(function() {
+    const canvas = document.getElementById('editorCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const hint = document.getElementById('editorHint');
+    const objects = [];
+    const edColors = {{ editor_colors_json|safe }};
+    let currentColor = edColors.length > 0 ? edColors[0].hex_code : '#ff6b8a';
+    let currentTextColor = '#ffffff';
+    let currentShape = 'balloon';
+    let currentSize = 30;
+    let currentMaterial = 'latex';
+    let currentDigit = '0';
+    let dragging = null;
+    let dragOffset = { x: 0, y: 0 };
+
+    const colorNames = {
+        '#ff6b8a': 'розовый', '#7c5cfc': 'фиолетовый', '#ffd93d': 'жёлтый',
+        '#6bcb77': 'зелёный', '#4d96ff': 'синий', '#ff9a9e': 'пастельный розовый',
+        '#c44dff': 'сиреневый', '#ffffff': 'белый', '#ffb347': 'оранжевый',
+        '#e0e0e0': 'серебряный', '#ffd700': 'золотой',
+    };
+    const materialNames = { latex: 'латекс', foil: 'фольга', chrome: 'хром' };
+
+    function getScale() { return canvas.width / canvas.getBoundingClientRect().width; }
+    function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const s = getScale();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: (cx - rect.left) * s, y: (cy - rect.top) * s };
+    }
+
+    // === Draw functions ===
+    const SCALE = 3.5; // visual scale multiplier
+
+    function wrapText(text, maxWidth, fontSize) {
+        ctx.font = `bold ${fontSize}px Nunito, sans-serif`;
+        const words = text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const word of words) {
+            const test = line ? line + ' ' + word : word;
+            if (ctx.measureText(test).width > maxWidth && line) {
+                lines.push(line);
+                line = word;
+            } else {
+                line = test;
+            }
+        }
+        if (line) lines.push(line);
+        return lines;
+    }
+
+    function drawLabelOnShape(x, y, size, label, tcolor) {
+        if (!label) return;
+        const r = size * SCALE * 0.55;
+        const maxW = r * 1.3;
+        const fs = Math.max(11, size * SCALE * 0.13);
+        const lines = wrapText(label, maxW, fs);
+        ctx.font = `bold ${fs}px Nunito, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = tcolor || '#fff';
+        const lineH = fs * 1.2;
+        const startY = y - ((lines.length - 1) * lineH) / 2;
+        lines.forEach((ln, i) => {
+            ctx.fillText(ln, x, startY + i * lineH, maxW);
+        });
+    }
+
+    function drawBalloon(obj) {
+        const { x, y, size, color, material, label, tcolor } = obj;
+        const r = size * SCALE * 0.55;
+        ctx.save();
+        // Shadow
+        ctx.beginPath();
+        ctx.ellipse(x + 3, y + r + 12, r * 0.5, 6, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.15)';
+        ctx.fill();
+        // String
+        ctx.strokeStyle = 'rgba(180,180,200,0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, y + r * 0.95);
+        ctx.quadraticCurveTo(x + size * SCALE * 0.06, y + r + size * SCALE * 0.6, x - size * SCALE * 0.03, y + r + size * SCALE * 0.9);
+        ctx.stroke();
+        // Body gradient
+        const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+        const c = color;
+        if (material === 'chrome') {
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.3, c);
+            grad.addColorStop(0.7, c);
+            grad.addColorStop(1, '#222222');
+        } else if (material === 'foil') {
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.25, c);
+            grad.addColorStop(1, c);
+        } else {
+            grad.addColorStop(0, lighten(c, 60));
+            grad.addColorStop(0.5, c);
+            grad.addColorStop(1, darken(c, 30));
+        }
+        ctx.beginPath();
+        ctx.ellipse(x, y, r * 0.82, r, 0, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        // Shine
+        ctx.beginPath();
+        ctx.ellipse(x - r * 0.25, y - r * 0.3, r * 0.18, r * 0.25, -0.4, 0, Math.PI * 2);
+        ctx.fillStyle = material === 'chrome' ? 'rgba(255,255,255,0.7)' : 'rgba(255,255,255,0.35)';
+        ctx.fill();
+        // Knot
+        ctx.beginPath();
+        ctx.moveTo(x - 4, y + r * 0.92);
+        ctx.lineTo(x, y + r * 1.02);
+        ctx.lineTo(x + 4, y + r * 0.92);
+        ctx.fillStyle = darken(c, 20);
+        ctx.fill();
+        // Label
+        drawLabelOnShape(x, y, size, label, tcolor);
+        // Size label
+        ctx.font = '11px Nunito, sans-serif';
+        ctx.fillStyle = 'rgba(150,150,170,0.6)';
+        ctx.textAlign = 'center';
+        ctx.fillText(size + ' см', x, y + r + size * SCALE * 0.5);
+        ctx.restore();
+    }
+
+    function drawHeart(obj) {
+        const { x, y, size, color, label, tcolor } = obj;
+        const s = size * SCALE * 0.5;
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, y + s * 0.35);
+        ctx.bezierCurveTo(x, y - s * 0.25, x - s, y - s * 0.7, x - s, y + s * 0.05);
+        ctx.bezierCurveTo(x - s, y + s * 0.65, x, y + s * 1.05, x, y + s * 1.05);
+        ctx.bezierCurveTo(x, y + s * 1.05, x + s, y + s * 0.65, x + s, y + s * 0.05);
+        ctx.bezierCurveTo(x + s, y - s * 0.7, x, y - s * 0.25, x, y + s * 0.35);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(x - s * 0.35, y, s * 0.12, s * 0.2, -0.3, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.3)';
+        ctx.fill();
+        drawLabelOnShape(x, y + s * 0.3, size, label, tcolor);
+        ctx.restore();
+    }
+
+    function drawStar(obj) {
+        const { x, y, size, color, label, tcolor } = obj;
+        const s = size * SCALE * 0.45;
+        ctx.save();
+        const grad = ctx.createRadialGradient(x - s * 0.2, y - s * 0.2, 0, x, y, s);
+        grad.addColorStop(0, lighten(color, 40));
+        grad.addColorStop(1, color);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? s : s * 0.45;
+            const a = (i * Math.PI) / 5 - Math.PI / 2;
+            if (i === 0) ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+            else ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        drawLabelOnShape(x, y, size, label, tcolor);
+        ctx.restore();
+    }
+
+    function drawNumber(obj) {
+        const { x, y, size, color, digit } = obj;
+        const s = size * SCALE;
+        const fs = s * 1.2;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `900 ${fs}px "Arial Black", "Arial", sans-serif`;
+
+        // String
+        ctx.strokeStyle = 'rgba(180,180,200,0.4)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, y + fs * 0.42);
+        ctx.quadraticCurveTo(x + 4, y + fs * 0.7, x - 2, y + fs * 0.9);
+        ctx.stroke();
+
+        // Main fill with gradient
+        const grad = ctx.createLinearGradient(x, y - fs * 0.45, x, y + fs * 0.45);
+        grad.addColorStop(0, lighten(color, 80));
+        grad.addColorStop(0.2, lighten(color, 30));
+        grad.addColorStop(0.5, color);
+        grad.addColorStop(0.8, darken(color, 15));
+        grad.addColorStop(1, darken(color, 35));
+        ctx.fillStyle = grad;
+        ctx.fillText(digit, x, y);
+
+        // Shine overlay — draw on offscreen clipped to digit
+        const off = document.createElement('canvas');
+        const tw = fs * 1.2;
+        off.width = tw; off.height = fs * 1.2;
+        const oc = off.getContext('2d');
+        oc.font = ctx.font;
+        oc.textAlign = 'center'; oc.textBaseline = 'middle';
+        // Mask shape
+        oc.fillStyle = '#000';
+        oc.fillText(digit, off.width / 2, off.height / 2);
+        oc.globalCompositeOperation = 'source-in';
+        // Shine gradient only in top part
+        const shine = oc.createLinearGradient(0, 0, 0, off.height * 0.5);
+        shine.addColorStop(0, 'rgba(255,255,255,0.55)');
+        shine.addColorStop(1, 'rgba(255,255,255,0)');
+        oc.fillStyle = shine;
+        oc.fillRect(0, 0, off.width, off.height * 0.5);
+        ctx.drawImage(off, x - off.width / 2, y - off.height / 2);
+
+        // Thin outline
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = darken(color, 45);
+        ctx.lineJoin = 'round';
+        ctx.strokeText(digit, x, y);
+
+        // Size label
+        ctx.font = '11px Nunito, sans-serif';
+        ctx.fillStyle = 'rgba(150,150,170,0.6)';
+        ctx.textAlign = 'center';
+        ctx.fillText(size + ' см', x, y + fs * 0.55);
+        ctx.restore();
+    }
+
+    function drawFreeText(obj) {
+        ctx.save();
+        ctx.font = `bold ${Math.max(18, obj.size * SCALE * 0.35)}px Nunito, sans-serif`;
+        ctx.fillStyle = obj.color;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(obj.text, obj.x, obj.y);
+        ctx.restore();
+    }
+
+    function lighten(hex, pct) {
+        let r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+        r = Math.min(255, r + pct); g = Math.min(255, g + pct); b = Math.min(255, b + pct);
+        return `rgb(${r},${g},${b})`;
+    }
+    function darken(hex, pct) {
+        let r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+        r = Math.max(0, r - pct); g = Math.max(0, g - pct); b = Math.max(0, b - pct);
+        return `rgb(${r},${g},${b})`;
+    }
+
+    function render() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Background
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        ctx.fillStyle = isDark ? '#14142a' : '#f4f4fc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // Grid dots
+        ctx.fillStyle = isDark ? 'rgba(100,100,140,0.15)' : 'rgba(150,150,180,0.12)';
+        for (let gx = 30; gx < canvas.width; gx += 30)
+            for (let gy = 30; gy < canvas.height; gy += 30) {
+                ctx.beginPath(); ctx.arc(gx, gy, 1.2, 0, Math.PI * 2); ctx.fill();
+            }
+        // Objects
+        objects.forEach(obj => {
+            if (obj.shape === 'balloon') drawBalloon(obj);
+            else if (obj.shape === 'heart') drawHeart(obj);
+            else if (obj.shape === 'star') drawStar(obj);
+            else if (obj.shape === 'number') drawNumber(obj);
+            else if (obj.shape === 'text') drawFreeText(obj);
+        });
+        if (hint) hint.classList.toggle('hidden', objects.length > 0);
+    }
+
+    function hitTest(px, py) {
+        for (let i = objects.length - 1; i >= 0; i--) {
+            const o = objects[i];
+            const dx = px - o.x, dy = py - o.y, r = o.size * SCALE * 0.55;
+            if (dx * dx + dy * dy < r * r) return i;
+        }
+        return -1;
+    }
+
+    // === Click-to-pick, click-to-place, double-click-to-delete ===
+    let selected = null; // index of picked-up object
+
+    function renderSelection() {
+        // Highlight selected object
+        if (selected !== null && objects[selected]) {
+            const o = objects[selected];
+            const r = o.size * SCALE * 0.6;
+            ctx.save();
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = 'rgba(145,120,255,0.7)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(o.x, o.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+    }
+
+    // Override render to add selection
+    const origRender = render;
+    render = function() {
+        origRender();
+        renderSelection();
+    };
+
+    canvas.addEventListener('click', (e) => {
+        const pos = getPos(e);
+
+        // If we have a selected object — place it here
+        if (selected !== null) {
+            objects[selected].x = pos.x;
+            objects[selected].y = pos.y;
+            selected = null;
+            canvas.style.cursor = 'crosshair';
+            render();
+            return;
+        }
+
+        // Check if clicking on existing object — pick it up
+        const idx = hitTest(pos.x, pos.y);
+        if (idx >= 0) {
+            selected = idx;
+            canvas.style.cursor = 'grabbing';
+            render();
+            return;
+        }
+
+        // Empty area — create new object
+        if (currentShape === 'text') {
+            const t = prompt('Введите текст:');
+            if (t) objects.push({ shape: 'text', x: pos.x, y: pos.y, size: currentSize, color: currentColor, text: t });
+        } else if (currentShape === 'number') {
+            objects.push({ shape: 'number', x: pos.x, y: pos.y, size: currentSize, color: currentColor, material: 'foil', digit: currentDigit });
+        } else {
+            const lbl = (document.getElementById('editorLabelText') || {}).value || '';
+            objects.push({ shape: currentShape, x: pos.x, y: pos.y, size: currentSize, color: currentColor, material: currentMaterial, label: lbl.trim(), tcolor: currentTextColor });
+        }
+        render();
+        updateRecommendations();
+    });
+
+    // Preview position while moving mouse with selected object
+    canvas.addEventListener('mousemove', (e) => {
+        if (selected === null) return;
+        const pos = getPos(e);
+        objects[selected].x = pos.x;
+        objects[selected].y = pos.y;
+        render();
+    });
+
+    // Touch: tap to pick, tap to place
+    canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const pos = getPos(e);
+
+        if (selected !== null) {
+            objects[selected].x = pos.x;
+            objects[selected].y = pos.y;
+            selected = null;
+            render();
+            return;
+        }
+
+        const idx = hitTest(pos.x, pos.y);
+        if (idx >= 0) {
+            selected = idx;
+            render();
+            return;
+        }
+
+        if (currentShape === 'number') {
+            objects.push({ shape: 'number', x: pos.x, y: pos.y, size: currentSize, color: currentColor, material: 'foil', digit: currentDigit });
+        } else {
+            const lbl = (document.getElementById('editorLabelText') || {}).value || '';
+            objects.push({ shape: currentShape, x: pos.x, y: pos.y, size: currentSize, color: currentColor, material: currentMaterial, label: lbl.trim(), tcolor: currentTextColor });
+        }
+        render();
+        updateRecommendations();
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (selected === null) return;
+        const pos = getPos(e);
+        objects[selected].x = pos.x;
+        objects[selected].y = pos.y;
+        render();
+    }, { passive: false });
+
+    // Double click — delete
+    canvas.addEventListener('dblclick', (e) => {
+        const pos = getPos(e);
+        const idx = hitTest(pos.x, pos.y);
+        if (idx >= 0) {
+            if (selected === idx) selected = null;
+            objects.splice(idx, 1);
+            if (selected !== null && selected >= objects.length) selected = null;
+            render();
+            updateRecommendations();
+        }
+    });
+
+    // Escape — deselect
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && selected !== null) {
+            selected = null;
+            canvas.style.cursor = 'crosshair';
+            render();
+        }
+        // Delete key — remove selected
+        if ((e.key === 'Delete' || e.key === 'Backspace') && selected !== null && !e.target.closest('input,textarea,select')) {
+            objects.splice(selected, 1);
+            selected = null;
+            canvas.style.cursor = 'crosshair';
+            render();
+            updateRecommendations();
+        }
+    });
+
+    // === Saved Sketches ===
+    const savedListEl = document.getElementById('editorSavedList');
+    const csrfToken = () => (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '';
+
+    function loadSketches() {
+        fetch('/composer/sketches/').then(r => r.json()).then(data => renderSketches(data.sketches));
+    }
+
+    function renderSketches(sketches) {
+        if (!savedListEl) return;
+        if (!sketches || sketches.length === 0) {
+            savedListEl.innerHTML = '<p class="editor-saved__empty">Пока нет сохранённых эскизов</p>';
+            return;
+        }
+        savedListEl.innerHTML = sketches.map(s => `
+            <div class="editor-saved__item ${s.is_selected ? 'editor-saved__item--active' : ''}" data-sketch-id="${s.id}">
+                <img src="${s.url}" alt="Эскиз">
+                <div class="editor-saved__meta">
+                    <span class="editor-saved__time">${s.created_at}</span>
+                    ${s.is_selected ? '<span class="editor-saved__badge"><i class="fas fa-check"></i> Выбран</span>' : ''}
+                </div>
+                <button class="editor-saved__del" data-del-sketch="${s.id}" title="Удалить"><i class="fas fa-times"></i></button>
+            </div>
+        `).join('');
+    }
+
+    // Click to select sketch
+    savedListEl.addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del-sketch]');
+        if (del) {
+            e.stopPropagation();
+            fetch('/composer/delete-sketch/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
+                body: JSON.stringify({ sketch_id: del.dataset.delSketch }),
+            }).then(() => loadSketches());
+            return;
+        }
+
+        const item = e.target.closest('[data-sketch-id]');
+        if (item) {
+            fetch('/composer/select-sketch/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
+                body: JSON.stringify({ sketch_id: item.dataset.sketchId }),
+            }).then(() => { loadSketches(); showToast('Эскиз выбран для заказа'); });
+        }
+    });
+
+    // Load on init
+    loadSketches();
+
+    // Toolbar: shapes
+    const digitGroup = document.getElementById('editorDigitGroup');
+    document.querySelectorAll('[data-shape]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-shape]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentShape = btn.dataset.shape;
+            digitGroup.style.display = currentShape === 'number' ? '' : 'none';
+        });
+    });
+
+    // Toolbar: digits
+    document.querySelectorAll('.editor-digit').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.editor-digit').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentDigit = btn.dataset.digit;
+        });
+    });
+
+    // Toolbar: colors
+    document.querySelectorAll('.editor-color').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.editor-color').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentColor = btn.dataset.color;
+        });
+    });
+
+    // Toolbar: size (select)
+    document.getElementById('editorSizeSelect').addEventListener('change', (e) => {
+        currentSize = parseInt(e.target.value);
+    });
+
+    // Toolbar: material
+    document.getElementById('editorMaterial').addEventListener('change', (e) => {
+        currentMaterial = e.target.value;
+    });
+
+    // Toolbar: text color
+    document.querySelectorAll('.editor-text-color').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.editor-text-color').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentTextColor = btn.dataset.tcolor;
+        });
+    });
+
+    // Toolbar: text mode
+    document.getElementById('editorText').addEventListener('click', () => {
+        document.querySelectorAll('[data-shape]').forEach(b => b.classList.remove('active'));
+        currentShape = 'text';
+    });
+
+    // Undo
+    document.getElementById('editorUndo').addEventListener('click', () => {
+        objects.pop();
+        render();
+        updateRecommendations();
+    });
+
+    // Clear
+    document.getElementById('editorClear').addEventListener('click', () => {
+        if (objects.length === 0 || confirm('Очистить весь холст?')) {
+            objects.length = 0;
+            render();
+            updateRecommendations();
+        }
+    });
+
+    // Save sketch
+    document.getElementById('editorSave').addEventListener('click', async () => {
+        if (objects.length === 0) {
+            showToast('Добавьте элементы на холст');
+            return;
+        }
+        const btn = document.getElementById('editorSave');
+        const status = document.getElementById('editorStatus');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+        btn.disabled = true;
+
+        const imageData = canvas.toDataURL('image/png');
+        const token = (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '';
+
+        const resp = await fetch('/composer/save-sketch/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+            body: JSON.stringify({ image: imageData }),
+        });
+        const data = await resp.json();
+
+        if (data.success) {
+            status.textContent = '✓ Эскиз сохранён!';
+            showToast('Эскиз сохранён!');
+            if (data.sketches) renderSketches(data.sketches);
+            else loadSketches();
+        } else {
+            status.textContent = 'Ошибка сохранения';
+        }
+
+        btn.innerHTML = '<i class="fas fa-save"></i> Сохранить эскиз';
+        btn.disabled = false;
+    });
+
+    // === Recommendations based on canvas objects ===
+    function updateRecommendations() {
+        const recsEl = document.getElementById('editorRecs');
+        const listEl = document.getElementById('editorRecsList');
+        if (!recsEl || !listEl || objects.length === 0) {
+            if (recsEl) recsEl.style.display = 'none';
+            return;
+        }
+
+        // Analyze composition from 3D objects
+        const usedColors = new Set();
+        const usedMaterials = new Set();
+        const sizes = [];
+        objects.forEach(g => {
+            if (g.shape === 'text') return;
+            usedColors.add(g.color);
+            if (g.material) usedMaterials.add(g.material);
+            sizes.push(g.size);
+        });
+
+        if (usedColors.size === 0) { recsEl.style.display = 'none'; return; }
+
+        const avgSize = sizes.reduce((a, b) => a + b, 0) / sizes.length;
+
+        // Match products by color, size, material
+        const scored = products.map(p => {
+            let score = 0;
+            const pName = p.name.toLowerCase();
+            const pColors = (p.category || '').toLowerCase();
+
+            // Material match
+            usedMaterials.forEach(m => {
+                if (m === 'latex' && (pName.includes('латекс') || pName.includes('пастель') || pName.includes('разноцвет') || pName.includes('хромир'))) score += 3;
+                if (m === 'foil' && (pName.includes('фольг') || pName.includes('звезда') || pName.includes('сердце') || pName.includes('цифра') || pName.includes('фигура'))) score += 3;
+                if (m === 'chrome' && pName.includes('хром')) score += 5;
+            });
+
+            // Color proximity — bonus if product category relates to used colors
+            usedColors.forEach(c => {
+                const cn = colorNames[c] || '';
+                if (cn && pName.includes(cn.substring(0, 4))) score += 2;
+                if (c === '#ffd700' && (pName.includes('золот') || pName.includes('фольг'))) score += 2;
+                if (c === '#e0e0e0' && pName.includes('серебр')) score += 2;
+                if (c === '#ff6b8a' && (pName.includes('розов') || pName.includes('красн') || pName.includes('сердц'))) score += 2;
+            });
+
+            // Size proximity
+            if (avgSize < 30 && p.price < 500) score += 1;
+            if (avgSize > 60 && pName.includes('гигант')) score += 3;
+
+            // Shape match
+            if (objects.some(g => g.shape === 'heart') && (pName.includes('сердц') || pName.includes('свадеб'))) score += 3;
+            if (objects.some(g => g.shape === 'star') && (pName.includes('звезд') || pName.includes('фольг'))) score += 3;
+
+            // Composition count
+            if (objects.length > 5 && (pName.includes('набор') || pName.includes('букет') || pName.includes('композиц'))) score += 2;
+
+            return { ...p, score };
+        });
+
+        const top = scored.filter(p => p.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
+
+        if (top.length === 0) { recsEl.style.display = 'none'; return; }
+
+        recsEl.style.display = '';
+        const matList = [...usedMaterials].map(m => materialNames[m]).join(', ');
+        const colList = [...usedColors].map(c => colorNames[c] || '').filter(Boolean).slice(0, 3).join(', ');
+
+        listEl.innerHTML = top.map(p => `
+            <div class="editor-rec-item" data-rec-id="${p.id}">
+                ${p.image ? `<img src="${p.image}" class="editor-rec-item__img">` : ''}
+                <strong>${p.name}</strong>
+                <span>${Math.round(p.price)} ₽</span>
+            </div>
+        `).join('');
+
+        // Click to add to composition
+        listEl.querySelectorAll('.editor-rec-item').forEach(el => {
+            el.addEventListener('click', () => {
+                const pid = el.dataset.recId;
+                const addBtn = document.querySelector(`.composer-add-btn[data-id="${pid}"]`);
+                if (addBtn) addBtn.click();
+            });
+        });
+    }
+
+    render();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата заказа #{{ order.pk }} — Катин Шарик{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-header__title" data-animate="fade-up">Оплата <span class="gradient-text">заказа #{{ order.pk }}</span></h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container--sm">
+        <div class="payment-card" data-animate="fade-up">
+            <div class="payment-card__header">
+                <div class="payment-card__icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h2>Безопасная оплата</h2>
+                <p>Ваши данные защищены шифрованием</p>
+            </div>
+
+            <div class="payment-card__amount">
+                <span>К оплате:</span>
+                <strong>{{ order.total_price|floatformat:0 }} ₽</strong>
+            </div>
+
+            <form id="paymentForm" class="payment-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label><i class="fas fa-credit-card"></i> Номер карты</label>
+                    <input type="text" class="input input--card" placeholder="0000 0000 0000 0000"
+                           maxlength="19" id="cardNumber" required autocomplete="off">
+                </div>
+                <div class="form-grid form-grid--2">
+                    <div class="form-group">
+                        <label>Срок действия</label>
+                        <input type="text" class="input" placeholder="MM/YY" maxlength="5" id="cardExpiry" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="password" class="input" placeholder="•••" maxlength="3" id="cardCvv" required autocomplete="off">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Имя на карте</label>
+                    <input type="text" class="input" placeholder="IVAN IVANOV" id="cardName" required style="text-transform: uppercase" autocomplete="off">
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--lg btn--block" id="payBtn">
+                    <i class="fas fa-lock"></i> Оплатить {{ order.total_price|floatformat:0 }} ₽
+                </button>
+
+                <div class="payment-card__methods">
+                    <i class="fab fa-cc-visa"></i>
+                    <i class="fab fa-cc-mastercard"></i>
+                    <i class="fab fa-cc-apple-pay"></i>
+                    <i class="fas fa-university"></i>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('paymentForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('payBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Обработка...';
+    btn.disabled = true;
+
+    // Format card number
+    const cardNum = document.getElementById('cardNumber').value.replace(/\s/g, '');
+    if (cardNum.length < 16) {
+        showToast('Введите корректный номер карты');
+        btn.innerHTML = '<i class="fas fa-lock"></i> Оплатить {{ order.total_price|floatformat:0 }} ₽';
+        btn.disabled = false;
+        return;
+    }
+
+    fetch('{% url "shop:payment_process" order.pk %}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = data.redirect;
+        }
+    });
+});
+
+// Card number formatting
+document.getElementById('cardNumber').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '').substring(0, 16);
+    e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+});
+
+// Expiry formatting
+document.getElementById('cardExpiry').addEventListener('input', function(e) {
+    let v = e.target.value.replace(/\D/g, '').substring(0, 4);
+    if (v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2);
+    e.target.value = v;
+});
+</script>
+{% endblock %}

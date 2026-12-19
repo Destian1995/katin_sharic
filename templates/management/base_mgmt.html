@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        (function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Панель управления{% endblock %} — SharKate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/management.css' %}">
+</head>
+<body>
+    {% csrf_token %}
+
+    <div class="mgmt-layout">
+        <!-- Sidebar -->
+        <aside class="mgmt-sidebar">
+            <a href="{% url 'shop:home' %}" class="mgmt-sidebar__logo">
+                <i class="fas fa-gift"></i>
+                <span>Катин<em>Шарик</em></span>
+            </a>
+
+            <nav class="mgmt-nav">
+                <span class="mgmt-nav__label">Управление</span>
+                <a href="{% url 'accounts:mgmt_dashboard' %}" class="mgmt-nav__link {% if request.resolver_match.url_name == 'mgmt_dashboard' %}active{% endif %}">
+                    <i class="fas fa-chart-pie"></i> Дашборд
+                </a>
+                <a href="{% url 'accounts:mgmt_products' %}" class="mgmt-nav__link {% if 'product' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-box-open"></i> Товары
+                </a>
+                <a href="{% url 'accounts:mgmt_categories' %}" class="mgmt-nav__link {% if 'categor' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-tags"></i> Категории
+                </a>
+                <a href="{% url 'accounts:mgmt_services' %}" class="mgmt-nav__link {% if 'service' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-magic"></i> Услуги
+                </a>
+                <a href="{% url 'accounts:mgmt_cities' %}" class="mgmt-nav__link {% if 'cit' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-city"></i> Города и улицы
+                </a>
+                <a href="{% url 'accounts:mgmt_delivery' %}" class="mgmt-nav__link {% if 'delivery' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-truck"></i> Зоны доставки
+                </a>
+                <a href="{% url 'accounts:mgmt_orders' %}" class="mgmt-nav__link {% if 'order' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-clipboard-list"></i> Заказы
+                </a>
+
+                <span class="mgmt-nav__label">Настройки</span>
+                <a href="{% url 'accounts:mgmt_editor' %}" class="mgmt-nav__link {% if 'editor' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-paint-brush"></i> Редактор
+                </a>
+                <a href="{% url 'accounts:mgmt_settings' %}" class="mgmt-nav__link {% if 'settings' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="fas fa-cog"></i> Сайт и контакты
+                </a>
+            </nav>
+
+            <div class="mgmt-sidebar__footer">
+                <a href="{% url 'shop:home' %}" class="mgmt-nav__link">
+                    <i class="fas fa-external-link-alt"></i> На сайт
+                </a>
+                <a href="{% url 'accounts:logout' %}" class="mgmt-nav__link">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="mgmt-main">
+            <!-- Top bar -->
+            <div class="mgmt-topbar">
+                <h1 class="mgmt-topbar__title">{% block page_title %}Панель управления{% endblock %}</h1>
+                <div class="mgmt-topbar__user">
+                    <span>{{ user.get_full_name|default:user.username }}</span>
+                    <div class="avatar-circle avatar-circle--sm">{{ user.username|first|upper }}</div>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+            <div class="mgmt-messages">
+                {% for message in messages %}
+                <div class="alert alert--{{ message.tags }}">
+                    {{ message }}
+                    <button class="alert__close" onclick="this.parentElement.remove()">&times;</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="mgmt-content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>

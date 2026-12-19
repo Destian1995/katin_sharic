@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Корзина — Катин Шарик{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-header__title" data-animate="fade-up"><i class="fas fa-shopping-bag"></i> <span class="gradient-text">Корзина</span></h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if cart.items.all %}
+        <div class="cart-layout">
+            <div class="cart-items" data-animate="fade-up">
+                {% for item in cart.items.all %}
+                <div class="cart-item" data-item-id="{{ item.pk }}">
+                    <div class="cart-item__image">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                        {% else %}
+                        <div class="cart-item__no-image"><i class="fas fa-image"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="cart-item__info">
+                        <h3><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></h3>
+                        <span class="cart-item__category">{{ item.product.category.name }}</span>
+                        {% if item.selected_color %}<span class="cart-item__color"><i class="fas fa-palette"></i> {{ item.selected_color }}</span>{% endif %}
+                    </div>
+                    <div class="cart-item__quantity">
+                        <div class="quantity-selector quantity-selector--sm">
+                            <button class="quantity-btn" data-action="minus" data-item="{{ item.pk }}">−</button>
+                            <input type="number" value="{{ item.quantity }}" min="1" class="quantity-input" data-item="{{ item.pk }}">
+                            <button class="quantity-btn" data-action="plus" data-item="{{ item.pk }}">+</button>
+                        </div>
+                    </div>
+                    <div class="cart-item__price">
+                        <span class="cart-item__total" data-item-total="{{ item.pk }}">{{ item.total_price|floatformat:0 }} ₽</span>
+                        <span class="cart-item__unit">{{ item.product.price|floatformat:0 }} ₽ / шт</span>
+                    </div>
+                    <button class="cart-item__remove" data-item="{{ item.pk }}">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+                {% endfor %}
+
+                <!-- Services in cart -->
+                {% if cart.service_items.all %}
+                <div class="cart-services-section">
+                    <h3 class="cart-services-title"><i class="fas fa-magic"></i> Услуги</h3>
+                    {% for si in cart.service_items.all %}
+                    <div class="cart-service-item" data-svc-item="{{ si.pk }}">
+                        <div class="cart-service-item__icon"><i class="{{ si.service.icon }}"></i></div>
+                        <div class="cart-service-item__info">
+                            <strong>{{ si.service.name }}{% if si.service.pricing_type == 'per_unit' %} (за штуку){% endif %}</strong>
+                            {% if si.service.pricing_type == 'per_unit' %}
+                            <span>{{ si.service.price|floatformat:0 }} ₽ × {{ si.quantity }} шт. = {{ si.total_price|floatformat:0 }} ₽</span>
+                            {% endif %}
+                            {% if si.note %}<span>{{ si.note }}</span>{% endif %}
+                        </div>
+                        <div class="cart-service-item__price">{{ si.total_price|floatformat:0 }} ₽</div>
+                        <button class="cart-item__remove cart-svc-remove" data-svc-item="{{ si.pk }}">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Add service -->
+                {% if available_services %}
+                <div class="cart-add-service">
+                    <button class="btn btn--outline btn--sm" id="toggleAddService">
+                        <i class="fas fa-plus"></i> Добавить услугу
+                    </button>
+                    <div class="cart-add-service__list" id="addServiceList" style="display: none;">
+                        {% for svc in available_services %}
+                        <div class="cart-add-service__item">
+                            <div><i class="{{ svc.icon }}" style="color: var(--primary); margin-right: 8px;"></i> <strong>{{ svc.name }}</strong></div>
+                            <div class="cart-add-service__right">
+                                <span style="color: var(--success); font-weight: 700;">{{ svc.price|floatformat:0 }} ₽</span>
+                                <button class="btn btn--primary btn--sm cart-add-svc-btn" data-svc-id="{{ svc.pk }}">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="cart-summary" data-animate="fade-left">
+                <div class="summary-card">
+                    <h3>Итого</h3>
+                    <div class="summary-row">
+                        <span>Товаров:</span>
+                        <span id="summaryCount">{{ cart.total_items }} шт.</span>
+                    </div>
+                    {% if cart.service_items.all %}
+                    <div class="summary-row">
+                        <span>Услуги:</span>
+                        <span id="summaryServices">{{ cart.services_total|floatformat:0 }} ₽</span>
+                    </div>
+                    {% endif %}
+                    <div class="summary-row summary-row--total">
+                        <span>Сумма:</span>
+                        <span id="summaryTotal">{{ cart.total_price|floatformat:0 }} ₽</span>
+                    </div>
+                    <a href="{% url 'shop:checkout' %}" class="btn btn--primary btn--lg btn--block">
+                        <i class="fas fa-credit-card"></i> Оформить заказ
+                    </a>
+                    <a href="{% url 'shop:catalog' %}" class="btn btn--outline btn--block">
+                        Продолжить покупки
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state" data-animate="fade-up">
+            <div class="empty-state__icon">🛒</div>
+            <h2>Корзина пуста</h2>
+            <p>Добавьте красивые шары из нашего каталога!</p>
+            <a href="{% url 'shop:catalog' %}" class="btn btn--primary btn--lg">Перейти в каталог</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const toggleBtn = document.getElementById('toggleAddService');
+if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+        const list = document.getElementById('addServiceList');
+        list.style.display = list.style.display === 'none' ? 'block' : 'none';
+    });
+}
+
+document.querySelectorAll('.cart-add-svc-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        this.disabled = true;
+        fetch('/cart/add-service/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+            body: JSON.stringify({ service_id: this.dataset.svcId }),
+        }).then(r => r.json()).then(data => { if (data.success) location.reload(); });
+    });
+});
+
+document.querySelectorAll('.cart-svc-remove').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const el = this.closest('.cart-service-item');
+        el.style.opacity = '0'; el.style.transform = 'translateX(50px)';
+        setTimeout(() => {
+            fetch('/cart/remove-service/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCSRFToken() },
+                body: JSON.stringify({ item_id: this.dataset.svcItem }),
+            }).then(r => r.json()).then(data => { if (data.success) location.reload(); });
+        }, 300);
+    });
+});
+</script>
+{% endblock %}

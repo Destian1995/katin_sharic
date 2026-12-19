@@ -1,0 +1,290 @@
+/* ============================================
+   Сезонные и праздничные темы — Катин Шарик
+   ============================================ */
+
+/* === NEW YEAR (Dec 20 - Jan 2) === */
+.season-newyear .hero::before {
+    content: '🎄 ❄️ 🎅 ⭐ 🎁 ❄️ 🎄';
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 2rem;
+    letter-spacing: 20px;
+    opacity: 0.7;
+    z-index: 2;
+    animation: snowfall 4s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes snowfall {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(10px); }
+}
+
+.season-newyear .hero__title .gradient-text {
+    background: linear-gradient(135deg, #ff4444, #00cc00, #ff4444) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+.season-newyear .logo em {
+    color: #ff4444 !important;
+    -webkit-text-fill-color: #ff4444 !important;
+}
+
+.season-newyear .btn--primary {
+    background: linear-gradient(135deg, #cc0000, #008800) !important;
+}
+
+.season-newyear .footer {
+    border-top: 3px solid;
+    border-image: linear-gradient(90deg, #ff0000, #00ff00, #ff0000) 1;
+}
+
+.season-newyear .cta {
+    background: linear-gradient(135deg, #1a472a, #8b0000) !important;
+}
+
+/* Snowflakes */
+.snowflake {
+    position: fixed;
+    top: -30px;
+    color: white;
+    pointer-events: none;
+    z-index: 9;
+    animation: snowDrift linear infinite;
+}
+
+@keyframes snowDrift {
+    0% { transform: translateY(-30px) rotate(0deg); opacity: 0.9; }
+    50% { transform: translateY(50vh) rotate(180deg) translateX(var(--snow-sway, 30px)); }
+    100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+}
+
+/* Season hearts */
+.season-heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    animation: heartFloat linear infinite;
+}
+
+@keyframes heartFloat {
+    0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+    10% { opacity: var(--h-opacity, 0.15); }
+    90% { opacity: var(--h-opacity, 0.15); }
+    100% { transform: translateY(-30px) rotate(var(--h-rotate, 20deg)) translateX(var(--h-sway, 20px)); opacity: 0; }
+}
+
+/* Season flowers */
+.season-flower {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    animation: flowerFloat linear infinite;
+}
+
+@keyframes flowerFloat {
+    0% { transform: translateY(-30px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(105vh) rotate(180deg) translateX(var(--f-sway, 20px)); opacity: 0; }
+}
+
+
+/* === CHRISTMAS (Jan 6-8) === */
+.season-christmas .hero__title .gradient-text {
+    background: linear-gradient(135deg, #ffd700, #ffffff, #ffd700) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+.season-christmas .logo em {
+    color: #ffd700 !important;
+    -webkit-text-fill-color: #ffd700 !important;
+}
+
+.season-christmas .btn--primary {
+    background: linear-gradient(135deg, #8b6914, #ffd700) !important;
+}
+
+.season-christmas .cta {
+    background: linear-gradient(135deg, #1a1a4e, #4a2a6e) !important;
+}
+
+
+/* === VALENTINE'S DAY (Feb 13-15) === */
+.season-valentine .hero::before {
+    content: '💕 💖 💗 💘 💝 💕';
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 2rem;
+    letter-spacing: 15px;
+    opacity: 0.6;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.season-valentine .hero__title .gradient-text {
+    background: linear-gradient(135deg, #ff1493, #ff69b4, #ff1493) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+.season-valentine .logo em {
+    color: #ff1493 !important;
+    -webkit-text-fill-color: #ff1493 !important;
+}
+
+.season-valentine .btn--primary {
+    background: linear-gradient(135deg, #ff1493, #ff69b4) !important;
+    box-shadow: 0 4px 20px rgba(255, 20, 147, 0.4) !important;
+}
+
+.season-valentine .feature-card__icon {
+    background: linear-gradient(135deg, #ff1493, #ff69b4) !important;
+}
+
+.season-valentine .cta {
+    background: linear-gradient(135deg, #ff1493, #c71585) !important;
+}
+
+/* Balloons stay visible on all themes */
+
+
+/* === WOMEN'S DAY (Mar 7-9) === */
+.season-womensday .hero__title .gradient-text {
+    background: linear-gradient(135deg, #ff69b4, #ffd700, #ff69b4) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+.season-womensday .logo em {
+    color: #ff69b4 !important;
+    -webkit-text-fill-color: #ff69b4 !important;
+}
+
+.season-womensday .btn--primary {
+    background: linear-gradient(135deg, #ff69b4, #ffa07a) !important;
+}
+
+.season-womensday .cta {
+    background: linear-gradient(135deg, #ff69b4, #ff1493) !important;
+}
+
+/* Flowers in header */
+.season-womensday .header::after {
+    content: '🌸 🌺 🌷 🌹 🌻 🌼 🌸 🌺 🌷 🌹';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.9rem;
+    letter-spacing: 8px;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+
+/* === SPRING (Mar-May) === */
+.season-spring .hero__title .gradient-text {
+    background: linear-gradient(135deg, #00c853, #76ff03, #ffeb3b) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+.season-spring .logo em {
+    color: #00c853 !important;
+    -webkit-text-fill-color: #00c853 !important;
+}
+
+.season-spring .feature-card__icon {
+    background: linear-gradient(135deg, #00c853, #76ff03) !important;
+}
+
+.season-spring .cta {
+    background: linear-gradient(135deg, #00c853, #2e7d32) !important;
+}
+
+[data-theme="dark"] .season-spring .hero__blob {
+    background: linear-gradient(135deg, #00c853, #76ff03) !important;
+}
+
+
+/* === SUMMER (Jun-Aug) === */
+.season-summer .hero__title .gradient-text {
+    background: linear-gradient(135deg, #ff9800, #ffeb3b, #4fc3f7) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+.season-summer .logo em {
+    color: #ff9800 !important;
+    -webkit-text-fill-color: #ff9800 !important;
+}
+
+.season-summer .feature-card__icon {
+    background: linear-gradient(135deg, #ff9800, #ffeb3b) !important;
+}
+
+.season-summer .cta {
+    background: linear-gradient(135deg, #ff6f00, #f57c00) !important;
+}
+
+[data-theme="dark"] .season-summer .hero__blob {
+    background: linear-gradient(135deg, #ff9800, #4fc3f7) !important;
+}
+
+
+/* === AUTUMN (Sep-Nov) === */
+.season-autumn .hero__title .gradient-text {
+    background: linear-gradient(135deg, #ff6d00, #d84315, #ff8f00) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+.season-autumn .logo em {
+    color: #ff6d00 !important;
+    -webkit-text-fill-color: #ff6d00 !important;
+}
+
+.season-autumn .feature-card__icon {
+    background: linear-gradient(135deg, #ff6d00, #d84315) !important;
+}
+
+.season-autumn .cta {
+    background: linear-gradient(135deg, #bf360c, #e65100) !important;
+}
+
+[data-theme="dark"] .season-autumn .hero__blob {
+    background: linear-gradient(135deg, #ff6d00, #d84315) !important;
+}
+
+
+/* === WINTER (Dec, Jan, Feb — when not holiday) === */
+.season-winter .hero__title .gradient-text {
+    background: linear-gradient(135deg, #4fc3f7, #e1f5fe, #b3e5fc) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+}
+
+.season-winter .logo em {
+    color: #4fc3f7 !important;
+    -webkit-text-fill-color: #4fc3f7 !important;
+}
+
+.season-winter .feature-card__icon {
+    background: linear-gradient(135deg, #4fc3f7, #0288d1) !important;
+}
+
+.season-winter .cta {
+    background: linear-gradient(135deg, #0277bd, #01579b) !important;
+}
+
+[data-theme="dark"] .season-winter .hero__blob {
+    background: linear-gradient(135deg, #4fc3f7, #e1f5fe) !important;
+}

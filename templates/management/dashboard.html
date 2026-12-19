@@ -1,0 +1,166 @@
+{% extends 'management/base_mgmt.html' %}
+
+{% block title %}Дашборд{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+
+{% block content %}
+<div class="mgmt-stats">
+    <div class="stat-card">
+        <div class="stat-card__icon" style="background: var(--gradient);"><i class="fas fa-box-open"></i></div>
+        <div class="stat-card__info">
+            <span class="stat-card__value">{{ products_count }}</span>
+            <span class="stat-card__label">Товаров</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card__icon" style="background: linear-gradient(135deg, #6bcb77, #2d9a3e);"><i class="fas fa-tags"></i></div>
+        <div class="stat-card__info">
+            <span class="stat-card__value">{{ categories_count }}</span>
+            <span class="stat-card__label">Категорий</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card__icon" style="background: linear-gradient(135deg, #4d96ff, #2563eb);"><i class="fas fa-clipboard-list"></i></div>
+        <div class="stat-card__info">
+            <span class="stat-card__value">{{ orders_count }}</span>
+            <span class="stat-card__label">Заказов</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card__icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);"><i class="fas fa-users"></i></div>
+        <div class="stat-card__info">
+            <span class="stat-card__value">{{ users_count }}</span>
+            <span class="stat-card__label">Пользователей</span>
+        </div>
+    </div>
+</div>
+
+<!-- Очистка статистики -->
+<div style="margin-bottom: 18px; text-align: right;">
+    <form method="post" action="{% url 'accounts:mgmt_clear_statistics' %}" onsubmit="return confirm('Вы уверены? Все данные о просмотрах и посещениях будут удалены безвозвратно.');" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--sm btn--danger"><i class="fas fa-trash-alt" style="margin-right: 6px;"></i>Очистить статистику</button>
+    </form>
+</div>
+
+<!-- Аналитика посещений -->
+<div class="mgmt-stats" style="margin-top: 0;">
+    <div class="stat-card">
+        <div class="stat-card__icon" style="background: linear-gradient(135deg, #ffc371, #ff5f6d);"><i class="fas fa-eye"></i></div>
+        <div class="stat-card__info">
+            <span class="stat-card__value">{{ visits_today }}</span>
+            <span class="stat-card__label">Просмотров сегодня</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card__icon" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);"><i class="fas fa-chart-line"></i></div>
+        <div class="stat-card__info">
+            <span class="stat-card__value">{{ visits_week }}</span>
+            <span class="stat-card__label">За неделю</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card__icon" style="background: linear-gradient(135deg, #667eea, #764ba2);"><i class="fas fa-chart-bar"></i></div>
+        <div class="stat-card__info">
+            <span class="stat-card__value">{{ visits_month }}</span>
+            <span class="stat-card__label">За месяц</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card__icon" style="background: linear-gradient(135deg, #11998e, #38ef7d);"><i class="fas fa-globe"></i></div>
+        <div class="stat-card__info">
+            <span class="stat-card__value">{{ visits_total }}</span>
+            <span class="stat-card__label">Всего просмотров</span>
+        </div>
+    </div>
+</div>
+
+<!-- Уникальные посетители -->
+<div class="mgmt-card">
+    <div class="mgmt-card__header">
+        <h2><i class="fas fa-user-friends" style="margin-right: 8px; opacity: 0.7;"></i>Уникальные посетители</h2>
+    </div>
+    <div class="analytics-visitors">
+        <div class="analytics-visitors__item">
+            <span class="analytics-visitors__value">{{ unique_today }}</span>
+            <span class="analytics-visitors__label">Сегодня</span>
+        </div>
+        <div class="analytics-visitors__item">
+            <span class="analytics-visitors__value">{{ unique_week }}</span>
+            <span class="analytics-visitors__label">За 7 дней</span>
+        </div>
+        <div class="analytics-visitors__item">
+            <span class="analytics-visitors__value">{{ unique_month }}</span>
+            <span class="analytics-visitors__label">За 30 дней</span>
+        </div>
+    </div>
+</div>
+
+<!-- Популярные страницы -->
+<div class="mgmt-card">
+    <div class="mgmt-card__header">
+        <h2><i class="fas fa-fire" style="margin-right: 8px; color: #ff5f6d;"></i>Популярные страницы (30 дней)</h2>
+    </div>
+    <div class="mgmt-table-wrap">
+        <table class="mgmt-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Страница</th>
+                    <th>Путь</th>
+                    <th>Просмотров</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for page in popular_pages %}
+                <tr>
+                    <td><strong>{{ forloop.counter }}</strong></td>
+                    <td>{{ page.page_title }}</td>
+                    <td><code style="font-size: 0.85em; opacity: 0.7;">{{ page.path }}</code></td>
+                    <td><strong>{{ page.visit_count }}</strong></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="mgmt-table__empty">Данных пока нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Последние заказы -->
+<div class="mgmt-card">
+    <div class="mgmt-card__header">
+        <h2>Последние заказы</h2>
+    </div>
+    <div class="mgmt-table-wrap">
+        <table class="mgmt-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Клиент</th>
+                    <th>Телефон</th>
+                    <th>Сумма</th>
+                    <th>Статус</th>
+                    <th>Дата</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td><strong>{{ order.pk }}</strong></td>
+                    <td>{{ order.full_name }}</td>
+                    <td>{{ order.phone }}</td>
+                    <td><strong>{{ order.total_price|floatformat:0 }} ₽</strong></td>
+                    <td><span class="order-status order-status--{{ order.status }}">{{ order.get_status_display }}</span></td>
+                    <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                    <td><a href="{% url 'accounts:mgmt_order_detail' order.pk %}" class="btn btn--sm btn--outline">Открыть</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="mgmt-table__empty">Заказов пока нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

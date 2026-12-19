@@ -1,0 +1,834 @@
+/* ============================================================
+   Катин Шарик — Premium Dark Theme Upgrades
+   Add AFTER style.css. All rules scoped to [data-theme="dark"]
+   or are new utility classes / animations.
+   ============================================================ */
+
+/* ============================================================
+   1. ENHANCED DARK THEME VARIABLES
+   ============================================================ */
+[data-theme="dark"] {
+    --primary: #9d7fff;
+    --primary-dark: #7c5cfc;
+    --primary-light: #c4b5fd;
+    --secondary: #ff85a0;
+    --accent: #ffe566;
+
+    --glow-primary: rgba(157, 127, 255, 0.45);
+    --glow-secondary: rgba(255, 133, 160, 0.4);
+    --glow-accent: rgba(255, 229, 102, 0.35);
+
+    --bg: #080818;
+    --bg-2: #0d0d22;
+    --card-bg: rgba(22, 22, 50, 0.75);
+    --card-border: rgba(157, 127, 255, 0.18);
+
+    --gradient: linear-gradient(135deg, #9d7fff 0%, #ff85a0 50%, #ffe566 100%);
+    --gradient-vivid: linear-gradient(135deg, #7c5cfc 0%, #c026d3 40%, #ff6b8a 80%, #ffd93d 100%);
+    --gradient-cool: linear-gradient(135deg, #4facfe 0%, #9d7fff 50%, #c026d3 100%);
+
+    --shadow: 0 4px 24px rgba(80, 50, 200, 0.2);
+    --shadow-lg: 0 12px 48px rgba(80, 50, 200, 0.28);
+    --shadow-hover: 0 20px 60px rgba(120, 80, 255, 0.4);
+
+    --mesh-color-1: rgba(124, 92, 252, 0.15);
+    --mesh-color-2: rgba(255, 107, 138, 0.12);
+    --mesh-color-3: rgba(255, 217, 61, 0.08);
+    --mesh-color-4: rgba(67, 200, 255, 0.1);
+}
+
+/* ============================================================
+   2. ANIMATED GRADIENT MESH BACKGROUND
+   ============================================================ */
+
+/* Gradient mesh canvas injected behind everything */
+[data-theme="dark"] body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, var(--mesh-color-1) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, var(--mesh-color-2) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 40% at 60% 30%, var(--mesh-color-4) 0%, transparent 50%),
+        radial-gradient(ellipse 50% 70% at 10% 70%, var(--mesh-color-3) 0%, transparent 55%),
+        var(--bg);
+    animation: meshShift 18s ease-in-out infinite alternate;
+}
+
+@keyframes meshShift {
+    0%   { background-position: 0% 0%, 100% 100%, 60% 30%, 10% 70%; }
+    33%  { background-position: 20% 30%, 80% 60%, 40% 10%, 30% 90%; }
+    66%  { background-position: 40% 10%, 60% 80%, 80% 60%, 5% 50%; }
+    100% { background-position: 10% 50%, 90% 20%, 20% 80%, 50% 20%; }
+}
+
+/* Dot-grid overlay */
+[data-theme="dark"] body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle, rgba(157, 127, 255, 0.18) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    animation: dotDrift 40s linear infinite;
+}
+
+@keyframes dotDrift {
+    0%   { background-position: 0 0; }
+    100% { background-position: 64px 64px; }
+}
+
+/* ============================================================
+   3. NAVIGATION — FROSTED GLASS + COLOR GLOW
+   ============================================================ */
+[data-theme="dark"] .header {
+    background: rgba(8, 8, 24, 0.72);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border-bottom: 1px solid rgba(157, 127, 255, 0.22);
+    box-shadow:
+        0 1px 0 rgba(157, 127, 255, 0.1),
+        0 4px 40px rgba(80, 50, 200, 0.2),
+        0 0 60px rgba(157, 127, 255, 0.06) inset;
+}
+
+[data-theme="dark"] .header.scrolled {
+    background: rgba(8, 8, 24, 0.88);
+    box-shadow:
+        0 1px 0 rgba(157, 127, 255, 0.2),
+        0 8px 48px rgba(60, 30, 180, 0.3),
+        0 -1px 0 rgba(157, 127, 255, 0.08) inset;
+}
+
+/* Colored glow bar underneath header */
+[data-theme="dark"] .header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
+    opacity: 0.6;
+    animation: headerGlowPulse 4s ease-in-out infinite;
+}
+
+@keyframes headerGlowPulse {
+    0%, 100% { opacity: 0.4; transform: scaleX(0.8); }
+    50%       { opacity: 0.8; transform: scaleX(1); }
+}
+
+[data-theme="dark"] .nav-link {
+    color: rgba(220, 215, 255, 0.85);
+    transition: color 0.25s, background 0.25s, text-shadow 0.25s;
+}
+
+[data-theme="dark"] .nav-link:hover {
+    color: #fff;
+    background: rgba(157, 127, 255, 0.14);
+    text-shadow: 0 0 20px rgba(157, 127, 255, 0.8);
+}
+
+/* ============================================================
+   4. HERO — ANIMATED MESH + VIBRANT BLOB + GRID OVERLAY
+   ============================================================ */
+[data-theme="dark"] .hero {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Animated mesh orbs behind hero content */
+[data-theme="dark"] .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+        radial-gradient(ellipse 55% 65% at 70% 50%, rgba(124, 92, 252, 0.22) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 55% at 25% 40%, rgba(255, 107, 138, 0.16) 0%, transparent 60%),
+        radial-gradient(ellipse 35% 45% at 85% 15%, rgba(67, 200, 255, 0.14) 0%, transparent 55%),
+        radial-gradient(ellipse 30% 40% at 10% 85%, rgba(255, 217, 61, 0.1) 0%, transparent 55%);
+    animation: heroMesh 12s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes heroMesh {
+    0%   { opacity: 0.7; transform: scale(1) rotate(0deg); }
+    50%  { opacity: 1; transform: scale(1.04) rotate(1deg); }
+    100% { opacity: 0.8; transform: scale(0.97) rotate(-1deg); }
+}
+
+/* Fine grid overlay on hero */
+[data-theme="dark"] .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image:
+        linear-gradient(rgba(157, 127, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(157, 127, 255, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 80%);
+}
+
+[data-theme="dark"] .hero .container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Vibrant multi-color blob */
+[data-theme="dark"] .hero__blob {
+    background: conic-gradient(
+        from 0deg at 50% 50%,
+        #7c5cfc 0deg,
+        #c026d3 72deg,
+        #ff6b8a 144deg,
+        #ffd93d 216deg,
+        #4facfe 288deg,
+        #7c5cfc 360deg
+    );
+    opacity: 0.35;
+    filter: blur(12px);
+    box-shadow:
+        0 0 80px rgba(124, 92, 252, 0.5),
+        0 0 140px rgba(255, 107, 138, 0.3),
+        0 0 200px rgba(255, 217, 61, 0.2);
+    animation: blobMorphPremium 10s ease-in-out infinite;
+}
+
+@keyframes blobMorphPremium {
+    0%   { border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%; transform: rotate(0deg) scale(1); }
+    25%  { border-radius: 45% 55% 40% 60% / 65% 35% 65% 35%; transform: rotate(18deg) scale(1.06); }
+    50%  { border-radius: 40% 60% 30% 70% / 60% 40% 60% 40%; transform: rotate(45deg) scale(1.1); }
+    75%  { border-radius: 55% 45% 65% 35% / 40% 60% 40% 60%; transform: rotate(25deg) scale(1.03); }
+    100% { border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%; transform: rotate(0deg) scale(1); }
+}
+
+/* Gradient text for hero title */
+[data-theme="dark"] .hero__title {
+    color: transparent;
+    background: linear-gradient(135deg, #ffffff 0%, #e0d4ff 40%, #ffb3c8 80%, #ffe566 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 0 40px rgba(157, 127, 255, 0.4));
+}
+
+/* ============================================================
+   5. BUTTONS — VIBRANT GRADIENTS + SHIMMER + GLOW
+   ============================================================ */
+[data-theme="dark"] .btn--primary {
+    background: linear-gradient(135deg, #7c5cfc 0%, #c026d3 45%, #ff6b8a 100%);
+    background-size: 200% 200%;
+    box-shadow:
+        0 4px 24px rgba(124, 92, 252, 0.5),
+        0 0 0 0 rgba(157, 127, 255, 0);
+    animation: buttonGradientShift 4s ease infinite;
+    position: relative;
+    overflow: hidden;
+}
+
+@keyframes buttonGradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Shimmer sweep on primary button */
+[data-theme="dark"] .btn--primary::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -75%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(
+        120deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.18) 40%,
+        rgba(255, 255, 255, 0.32) 50%,
+        rgba(255, 255, 255, 0.18) 60%,
+        transparent 100%
+    );
+    transform: skewX(-20deg);
+    animation: shimmerSweep 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes shimmerSweep {
+    0%   { left: -75%; }
+    60%, 100% { left: 135%; }
+}
+
+[data-theme="dark"] .btn--primary:hover {
+    box-shadow:
+        0 8px 36px rgba(124, 92, 252, 0.65),
+        0 0 60px rgba(157, 127, 255, 0.3),
+        0 0 0 4px rgba(157, 127, 255, 0.2);
+    transform: translateY(-3px) scale(1.02);
+}
+
+[data-theme="dark"] .btn--outline {
+    border-color: rgba(157, 127, 255, 0.6);
+    color: var(--primary-light);
+    position: relative;
+    overflow: hidden;
+}
+
+[data-theme="dark"] .btn--outline::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(157, 127, 255, 0.08), rgba(255, 133, 160, 0.06));
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+[data-theme="dark"] .btn--outline:hover::before {
+    opacity: 1;
+}
+
+[data-theme="dark"] .btn--outline:hover {
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 0 30px rgba(157, 127, 255, 0.35), 0 4px 20px rgba(157, 127, 255, 0.2);
+    text-shadow: 0 0 16px rgba(255, 255, 255, 0.6);
+}
+
+[data-theme="dark"] .btn--glass {
+    background: rgba(157, 127, 255, 0.1);
+    border-color: rgba(157, 127, 255, 0.25);
+    color: rgba(220, 215, 255, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+[data-theme="dark"] .btn--glass:hover {
+    background: rgba(157, 127, 255, 0.2);
+    border-color: rgba(157, 127, 255, 0.5);
+    box-shadow: 0 0 24px rgba(157, 127, 255, 0.3);
+}
+
+/* Cart circle button glow */
+[data-theme="dark"] .btn--cart-circle {
+    background: linear-gradient(135deg, #7c5cfc, #ff6b8a);
+    box-shadow: 0 4px 20px rgba(124, 92, 252, 0.5), 0 0 0 0 rgba(157, 127, 255, 0);
+}
+
+[data-theme="dark"] .btn--cart-circle:hover {
+    box-shadow:
+        0 6px 30px rgba(124, 92, 252, 0.7),
+        0 0 40px rgba(157, 127, 255, 0.3),
+        0 0 0 6px rgba(157, 127, 255, 0.12);
+}
+
+/* ============================================================
+   6. CARDS — GLASSMORPHISM + GLOW BORDERS + INNER LIGHT
+   ============================================================ */
+[data-theme="dark"] .feature-card,
+[data-theme="dark"] .product-card,
+[data-theme="dark"] .summary-card,
+[data-theme="dark"] .form-card,
+[data-theme="dark"] .filter-card,
+[data-theme="dark"] .auth-card,
+[data-theme="dark"] .payment-card,
+[data-theme="dark"] .order-card,
+[data-theme="dark"] .profile-card,
+[data-theme="dark"] .cart-item,
+[data-theme="dark"] .composer-product-item {
+    background: rgba(20, 18, 48, 0.72);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid rgba(157, 127, 255, 0.14);
+    box-shadow:
+        0 4px 24px rgba(40, 20, 120, 0.3),
+        0 1px 0 rgba(255, 255, 255, 0.05) inset,
+        0 -1px 0 rgba(0, 0, 0, 0.3) inset;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Inner top-light reflection */
+[data-theme="dark"] .feature-card::before,
+[data-theme="dark"] .product-card::before,
+[data-theme="dark"] .summary-card::before,
+[data-theme="dark"] .form-card::before,
+[data-theme="dark"] .filter-card::before,
+[data-theme="dark"] .auth-card::before,
+[data-theme="dark"] .payment-card::before,
+[data-theme="dark"] .order-card::before,
+[data-theme="dark"] .profile-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 30%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.12) 70%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Hover: glow border */
+[data-theme="dark"] .feature-card:hover,
+[data-theme="dark"] .order-card:hover {
+    border-color: rgba(157, 127, 255, 0.4);
+    box-shadow:
+        0 12px 48px rgba(80, 50, 200, 0.35),
+        0 0 0 1px rgba(157, 127, 255, 0.25),
+        0 0 60px rgba(157, 127, 255, 0.08),
+        0 1px 0 rgba(255, 255, 255, 0.08) inset;
+}
+
+[data-theme="dark"] .product-card:hover {
+    border-color: rgba(157, 127, 255, 0.45);
+    box-shadow:
+        0 20px 60px rgba(80, 50, 200, 0.4),
+        0 0 0 1px rgba(157, 127, 255, 0.3),
+        0 0 80px rgba(157, 127, 255, 0.1),
+        0 1px 0 rgba(255, 255, 255, 0.1) inset;
+    transform: translateY(-8px);
+}
+
+/* ============================================================
+   7. PRODUCT CARDS — PERSPECTIVE TILT + IMAGE OVERLAY GRADIENT
+   ============================================================ */
+[data-theme="dark"] .products-grid {
+    perspective: 1200px;
+}
+
+[data-theme="dark"] .product-card {
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.35s ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+/* Image zoom + gradient overlay on hover */
+[data-theme="dark"] .product-card__image::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        transparent 40%,
+        rgba(20, 10, 60, 0.5) 80%,
+        rgba(10, 5, 40, 0.75) 100%
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 1;
+}
+
+[data-theme="dark"] .product-card:hover .product-card__image::after {
+    opacity: 1;
+}
+
+[data-theme="dark"] .product-card:hover .product-card__image img {
+    transform: scale(1.12);
+}
+
+/* ============================================================
+   8. FEATURE CARDS — ANIMATED ICON BG + PULSE GLOW
+   ============================================================ */
+[data-theme="dark"] .feature-card__icon {
+    background: linear-gradient(135deg, #7c5cfc 0%, #c026d3 50%, #ff6b8a 100%);
+    background-size: 200% 200%;
+    animation: iconGradientSpin 5s ease infinite;
+    box-shadow:
+        0 4px 20px rgba(124, 92, 252, 0.45),
+        0 0 0 8px rgba(124, 92, 252, 0.08);
+    position: relative;
+    transition: box-shadow 0.3s, transform 0.3s;
+}
+
+@keyframes iconGradientSpin {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+[data-theme="dark"] .feature-card:hover .feature-card__icon {
+    box-shadow:
+        0 6px 30px rgba(124, 92, 252, 0.65),
+        0 0 0 12px rgba(124, 92, 252, 0.12),
+        0 0 60px rgba(157, 127, 255, 0.2);
+    transform: scale(1.08) rotate(-4deg);
+    animation: iconGradientSpin 2s ease infinite, iconPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% { box-shadow: 0 6px 30px rgba(124, 92, 252, 0.65), 0 0 0 12px rgba(124, 92, 252, 0.12); }
+    50%       { box-shadow: 0 8px 40px rgba(124, 92, 252, 0.8),  0 0 0 18px rgba(124, 92, 252, 0.06); }
+}
+
+/* ============================================================
+   9. TYPOGRAPHY — GRADIENT HEADINGS + GLOW TEXT
+   ============================================================ */
+[data-theme="dark"] .section__title {
+    background: linear-gradient(135deg, #ffffff 0%, #d4c8ff 50%, #ffb3c8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 0 30px rgba(157, 127, 255, 0.3));
+}
+
+[data-theme="dark"] .gradient-text {
+    background: linear-gradient(135deg, #9d7fff 0%, #ff85a0 50%, #ffe566 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 20px rgba(157, 127, 255, 0.5));
+}
+
+[data-theme="dark"] .page-header__title {
+    background: linear-gradient(135deg, #fff 0%, #d4c8ff 60%, #ffb3c8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+}
+
+[data-theme="dark"] .logo span {
+    text-shadow: 0 0 30px rgba(157, 127, 255, 0.35);
+}
+
+[data-theme="dark"] .logo em {
+    filter: drop-shadow(0 0 12px rgba(255, 133, 160, 0.6));
+}
+
+/* ============================================================
+   10. FLOATING BALLOONS — COLOR-MATCHED GLOW
+   ============================================================ */
+[data-theme="dark"] .balloon-float {
+    filter: none;
+}
+
+/* Balloon color variants with matching glows */
+[data-theme="dark"] .balloon-float:nth-child(1)  { box-shadow: 0 0 20px 4px rgba(157, 127, 255, 0.55), 0 0 40px 8px rgba(157, 127, 255, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(2)  { box-shadow: 0 0 20px 4px rgba(255, 107, 138, 0.55), 0 0 40px 8px rgba(255, 107, 138, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(3)  { box-shadow: 0 0 20px 4px rgba(255, 229, 102, 0.55), 0 0 40px 8px rgba(255, 229, 102, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(4)  { box-shadow: 0 0 20px 4px rgba(107, 203, 119, 0.55), 0 0 40px 8px rgba(107, 203, 119, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(5)  { box-shadow: 0 0 20px 4px rgba(79, 172, 254, 0.55), 0 0 40px 8px rgba(79, 172, 254, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(6)  { box-shadow: 0 0 20px 4px rgba(192, 38, 211, 0.55), 0 0 40px 8px rgba(192, 38, 211, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(7)  { box-shadow: 0 0 20px 4px rgba(157, 127, 255, 0.55), 0 0 40px 8px rgba(157, 127, 255, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(8)  { box-shadow: 0 0 20px 4px rgba(255, 150, 80, 0.55),  0 0 40px 8px rgba(255, 150, 80, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(9)  { box-shadow: 0 0 20px 4px rgba(255, 107, 138, 0.55), 0 0 40px 8px rgba(255, 107, 138, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(10) { box-shadow: 0 0 20px 4px rgba(255, 229, 102, 0.55), 0 0 40px 8px rgba(255, 229, 102, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(11) { box-shadow: 0 0 20px 4px rgba(107, 203, 119, 0.55), 0 0 40px 8px rgba(107, 203, 119, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(12) { box-shadow: 0 0 20px 4px rgba(79, 172, 254, 0.55),  0 0 40px 8px rgba(79, 172, 254, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(13) { box-shadow: 0 0 20px 4px rgba(157, 127, 255, 0.55), 0 0 40px 8px rgba(157, 127, 255, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(14) { box-shadow: 0 0 20px 4px rgba(255, 107, 138, 0.55), 0 0 40px 8px rgba(255, 107, 138, 0.2); }
+[data-theme="dark"] .balloon-float:nth-child(15) { box-shadow: 0 0 20px 4px rgba(192, 38, 211, 0.55),  0 0 40px 8px rgba(192, 38, 211, 0.2); }
+
+/* Brighter balloon opacity in dark mode */
+[data-theme="dark"] .balloon-float {
+    --balloon-opacity: 0.22;
+}
+
+/* ============================================================
+   11. FOOTER — ANIMATED GRADIENT BORDER
+   ============================================================ */
+[data-theme="dark"] .footer {
+    background: linear-gradient(180deg, #060612 0%, #030308 100%);
+    border-top: none;
+    position: relative;
+}
+
+/* Animated gradient border on top of footer */
+[data-theme="dark"] .footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        #7c5cfc 15%,
+        #c026d3 35%,
+        #ff6b8a 55%,
+        #ffd93d 75%,
+        #7c5cfc 90%,
+        transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: footerBorderFlow 5s linear infinite;
+}
+
+@keyframes footerBorderFlow {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Glow bloom under the border */
+[data-theme="dark"] .footer::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 5%;
+    right: 5%;
+    height: 80px;
+    background: linear-gradient(180deg, rgba(157, 127, 255, 0.12) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+[data-theme="dark"] .footer__socials a {
+    background: rgba(157, 127, 255, 0.12);
+    border: 1px solid rgba(157, 127, 255, 0.18);
+    transition: background 0.3s, box-shadow 0.3s, transform 0.3s;
+}
+
+[data-theme="dark"] .footer__socials a:hover {
+    background: var(--primary);
+    box-shadow: 0 0 24px rgba(157, 127, 255, 0.5);
+    transform: translateY(-4px);
+}
+
+/* ============================================================
+   12. SECTION TRANSITIONS — WAVE DIVIDERS
+   ============================================================ */
+
+/* These classes are applied via wave SVGs injected in base.html */
+.wave-divider {
+    position: relative;
+    line-height: 0;
+    overflow: hidden;
+}
+
+.wave-divider svg {
+    display: block;
+    width: 100%;
+    height: 60px;
+}
+
+.wave-divider--flip svg {
+    transform: rotate(180deg);
+}
+
+[data-theme="dark"] .section--gray {
+    background: rgba(14, 14, 32, 0.85);
+}
+
+/* Wave fill colors for dark theme section boundaries */
+[data-theme="dark"] .wave-divider--to-gray svg path { fill: rgba(14, 14, 32, 0.85); }
+[data-theme="dark"] .wave-divider--to-base svg path { fill: var(--bg); }
+
+/* ============================================================
+   13. PAGE HEADER — PREMIUM DARK
+   ============================================================ */
+[data-theme="dark"] .page-header {
+    background:
+        radial-gradient(ellipse 70% 80% at 30% 60%, rgba(124, 92, 252, 0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 70% at 80% 30%, rgba(255, 107, 138, 0.12) 0%, transparent 55%),
+        rgba(8, 8, 24, 0.5);
+    border-bottom: 1px solid rgba(157, 127, 255, 0.12);
+}
+
+/* ============================================================
+   14. CTA SECTION — PREMIUM DARK GRADIENT
+   ============================================================ */
+[data-theme="dark"] .cta {
+    background: linear-gradient(135deg, #3b0764 0%, #7c1fc7 30%, #c026d3 60%, #e11d48 100%);
+    box-shadow:
+        0 -8px 60px rgba(157, 127, 255, 0.2),
+        0 8px 60px rgba(157, 127, 255, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Shimmer layer over CTA */
+[data-theme="dark"] .cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.05) 0%,
+        rgba(255, 255, 255, 0.12) 40%,
+        rgba(255, 255, 255, 0.05) 100%
+    );
+    background-size: 200% 200%;
+    animation: ctaShimmer 6s ease infinite;
+    pointer-events: none;
+}
+
+@keyframes ctaShimmer {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* ============================================================
+   15. THEME TOGGLE — PREMIUM LOOK
+   ============================================================ */
+[data-theme="dark"] .theme-toggle {
+    background: rgba(157, 127, 255, 0.12);
+    border: 1px solid rgba(157, 127, 255, 0.3);
+    color: var(--accent);
+    box-shadow: 0 0 20px rgba(157, 127, 255, 0.15), 0 0 0 0 rgba(157, 127, 255, 0);
+    transition: all 0.3s;
+}
+
+[data-theme="dark"] .theme-toggle:hover {
+    background: rgba(157, 127, 255, 0.22);
+    border-color: var(--primary);
+    color: var(--accent);
+    transform: rotate(20deg) scale(1.12);
+    box-shadow: 0 0 30px rgba(157, 127, 255, 0.4), 0 0 60px rgba(157, 127, 255, 0.15);
+}
+
+/* ============================================================
+   16. INPUTS IN DARK MODE — GLASSY
+   ============================================================ */
+[data-theme="dark"] .input {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(157, 127, 255, 0.2);
+    color: rgba(220, 215, 255, 0.95);
+}
+
+[data-theme="dark"] .input:focus {
+    background: rgba(157, 127, 255, 0.06);
+    border-color: rgba(157, 127, 255, 0.6);
+    box-shadow: 0 0 0 4px rgba(157, 127, 255, 0.15), 0 0 24px rgba(157, 127, 255, 0.1);
+}
+
+/* ============================================================
+   17. MISC DARK ENHANCEMENTS
+   ============================================================ */
+
+/* Cart badge premium glow */
+[data-theme="dark"] .cart-badge {
+    background: linear-gradient(135deg, var(--secondary), #ff4070);
+    box-shadow: 0 2px 12px rgba(255, 133, 160, 0.55), 0 0 20px rgba(255, 133, 160, 0.3);
+}
+
+/* Category card – glow on hover */
+[data-theme="dark"] .category-card:hover {
+    box-shadow: 0 16px 48px rgba(80, 50, 200, 0.4), 0 0 0 2px rgba(157, 127, 255, 0.3);
+}
+
+/* Filter active state */
+[data-theme="dark"] .filter-item--active {
+    background: linear-gradient(135deg, #7c5cfc, #c026d3) !important;
+    box-shadow: 0 4px 20px rgba(157, 127, 255, 0.4), 0 0 30px rgba(157, 127, 255, 0.15);
+}
+
+/* Quantity buttons */
+[data-theme="dark"] .quantity-btn {
+    background: rgba(157, 127, 255, 0.12);
+    border: 1px solid rgba(157, 127, 255, 0.18);
+}
+
+[data-theme="dark"] .quantity-btn:hover {
+    background: linear-gradient(135deg, #7c5cfc, #c026d3);
+    box-shadow: 0 0 16px rgba(157, 127, 255, 0.4);
+}
+
+/* Toast notification premium */
+[data-theme="dark"] .toast {
+    background: rgba(20, 18, 50, 0.9);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(157, 127, 255, 0.25);
+    box-shadow: 0 8px 40px rgba(40, 20, 120, 0.5), 0 0 60px rgba(157, 127, 255, 0.1);
+}
+
+/* Alert refinements */
+[data-theme="dark"] .alert--success {
+    background: rgba(20, 60, 30, 0.85);
+    border: 1px solid rgba(107, 203, 119, 0.3);
+    color: #7ddb89;
+    backdrop-filter: blur(16px);
+}
+
+[data-theme="dark"] .alert--error {
+    background: rgba(60, 15, 15, 0.85);
+    border: 1px solid rgba(255, 107, 107, 0.3);
+    color: #ff7b7b;
+    backdrop-filter: blur(16px);
+}
+
+/* Spec rows */
+[data-theme="dark"] .spec-row {
+    background: rgba(157, 127, 255, 0.07);
+    border: 1px solid rgba(157, 127, 255, 0.1);
+}
+
+/* Composer items */
+[data-theme="dark"] .composer-product-item {
+    background: rgba(18, 16, 44, 0.75);
+    backdrop-filter: blur(12px);
+}
+
+[data-theme="dark"] .composer-product-item:hover {
+    border-color: rgba(157, 127, 255, 0.35);
+    box-shadow: 0 4px 20px rgba(80, 50, 200, 0.25), 0 0 0 1px rgba(157, 127, 255, 0.15);
+}
+
+/* ============================================================
+   18. UTILITY: GLOW TEXT HELPER
+   ============================================================ */
+.glow-text {
+    text-shadow:
+        0 0 10px currentColor,
+        0 0 30px currentColor,
+        0 0 60px currentColor;
+}
+
+[data-theme="dark"] .glow-text--primary {
+    color: var(--primary-light);
+    text-shadow:
+        0 0 12px rgba(157, 127, 255, 0.8),
+        0 0 40px rgba(157, 127, 255, 0.5),
+        0 0 80px rgba(157, 127, 255, 0.2);
+}
+
+/* ============================================================
+   19. MOBILE — Keep performance for lower-end devices
+   ============================================================ */
+@media (max-width: 768px) {
+    /* Reduce heavy backdrop-filters on mobile */
+    [data-theme="dark"] .header {
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+
+    [data-theme="dark"] body::before {
+        animation-duration: 30s;
+    }
+
+    [data-theme="dark"] body::after {
+        animation: none;
+    }
+
+    [data-theme="dark"] .btn--primary::after {
+        animation-duration: 5s;
+    }
+}
+
+/* ============================================================
+   20. PREFERS-REDUCED-MOTION — Respect accessibility
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    [data-theme="dark"] body::before,
+    [data-theme="dark"] body::after,
+    [data-theme="dark"] .hero::before,
+    [data-theme="dark"] .hero__blob,
+    [data-theme="dark"] .header::after,
+    [data-theme="dark"] .footer::before,
+    [data-theme="dark"] .btn--primary,
+    [data-theme="dark"] .btn--primary::after,
+    [data-theme="dark"] .feature-card__icon,
+    [data-theme="dark"] .cta::before {
+        animation: none !important;
+    }
+}

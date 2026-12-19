@@ -1,0 +1,6 @@
+django
+social-auth-app-django
+Pillow
+requests
+gunicorn
+unidecode

@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <script>
+        (function(){var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Катин Шарик — Воздушные шары{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/seasons.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dark-premium.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{{ seasonal_theme }}">
+    {% csrf_token %}
+    <!-- Floating balloons background -->
+    <div class="floating-balloons" id="floatingBalloons"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <a href="{% url 'shop:home' %}" class="logo">
+                <i class="fas fa-gift"></i>
+                <span>Катин<em>Шарик</em></span>
+            </a>
+
+            <div class="header__socials">
+                {% if site_settings.vk_link %}<a href="{{ site_settings.vk_link }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-vk"></i></a>{% endif %}
+                {% if site_settings.telegram_link %}<a href="{{ site_settings.telegram_link }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-telegram"></i></a>{% endif %}
+                {% if site_settings.max_link %}<a href="{{ site_settings.max_link }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-comment-dots"></i></a>{% endif %}
+            </div>
+
+            <nav class="nav" id="mainNav">
+                <a href="{% url 'shop:home' %}" class="nav-link">Главная</a>
+                <a href="{% url 'shop:catalog' %}" class="nav-link">Каталог</a>
+                <a href="{% url 'shop:composer' %}" class="nav-link"><i class="fas fa-paint-brush"></i> Редактор</a>
+                <a href="{% url 'shop:cart' %}" class="nav-link cart-link">
+                    <i class="fas fa-shopping-bag"></i>
+                    Корзина
+                    <span class="cart-badge" id="cartBadge">{{ cart_count }}</span>
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}" class="nav-link">
+                        <i class="fas fa-user"></i> {{ user.first_name|default:user.username }}
+                    </a>
+                    {% if user.is_staff %}
+                    <a href="{% url 'accounts:mgmt_dashboard' %}" class="nav-link" title="Панель управления">
+                        <i class="fas fa-sliders-h"></i>
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'accounts:logout' %}" class="nav-link nav-link--logout">Выйти</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn--outline btn--sm">Войти</a>
+                {% endif %}
+            </nav>
+
+            <button class="theme-toggle" id="themeToggle" title="Сменить тему">
+                <i class="fas fa-moon"></i>
+            </button>
+
+            <button class="burger" id="burger">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert alert--{{ message.tags }}" data-aos="fade-down">
+            {{ message }}
+            <button class="alert__close">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Wave divider: main content → footer -->
+    <div class="wave-divider wave-divider--to-footer" aria-hidden="true">
+        <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <path d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z" fill="#060612"/>
+        </svg>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__grid">
+                <div class="footer__col">
+                    <div class="footer__logo">
+                        <i class="fas fa-gift"></i>
+                        <span>Катин<em>Шарик</em></span>
+                    </div>
+                    <p class="footer__desc">{{ site_settings.about_text }}</p>
+                </div>
+                <div class="footer__col">
+                    <h4>Навигация</h4>
+                    <a href="{% url 'shop:home' %}">Главная</a>
+                    <a href="{% url 'shop:catalog' %}">Каталог</a>
+                    <a href="{% url 'shop:cart' %}">Корзина</a>
+                </div>
+                <div class="footer__col">
+                    <h4>Контакты</h4>
+                    <a href="tel:{{ site_settings.phone }}"><i class="fas fa-phone"></i> {{ site_settings.phone }}</a>
+                    <a href="mailto:{{ site_settings.email }}"><i class="fas fa-envelope"></i> {{ site_settings.email }}</a>
+                    <a href="#"><i class="fas fa-map-marker-alt"></i> {{ site_settings.address }}</a>
+                </div>
+                <div class="footer__col">
+                    <h4>Мы в соцсетях</h4>
+                    <div class="footer__socials">
+                        {% if site_settings.vk_link %}<a href="{{ site_settings.vk_link }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-vk"></i></a>{% endif %}
+                        {% if site_settings.telegram_link %}<a href="{{ site_settings.telegram_link }}" target="_blank" rel="noopener noreferrer"><i class="fab fa-telegram"></i></a>{% endif %}
+                        {% if site_settings.max_link %}<a href="{{ site_settings.max_link }}" target="_blank" rel="noopener noreferrer"><i class="fas fa-comment-dots"></i></a>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="footer__bottom">
+                <p>&copy; 2026 Катин Шарик. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox__close" id="lightboxClose">&times;</button>
+        <img class="lightbox__img" id="lightboxImg" src="" alt="">
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

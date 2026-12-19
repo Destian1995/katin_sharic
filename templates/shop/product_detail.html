@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% load shop_extras %}
+
+{% block title %}{{ product.name }} — Катин Шарик{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        <div class="breadcrumbs" data-animate="fade-up">
+            <a href="{% url 'shop:home' %}">Главная</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{% url 'shop:catalog' %}">Каталог</a>
+            <i class="fas fa-chevron-right"></i>
+            <a href="{% url 'shop:catalog' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>{{ product.name }}</span>
+        </div>
+
+        <div class="product-detail" data-animate="fade-up">
+            <div class="product-detail__gallery">
+                <div class="product-detail__image-wrapper" style="cursor:zoom-in" onclick="document.getElementById('lightboxImg').src=document.getElementById('mainProductImage').src;document.getElementById('lightbox').classList.add('active')">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-detail__image" id="mainProductImage">
+                    {% else %}
+                    <div class="product-detail__no-image"><i class="fas fa-image"></i></div>
+                    {% endif %}
+                    {% if product.discount_percent %}
+                    <span class="product-card__badge product-card__badge--sale">-{{ product.discount_percent }}%</span>
+                    {% endif %}
+                </div>
+                {% if product.has_colors %}
+                <div class="product-color-thumbs">
+                    <div class="product-color-thumb product-color-thumb--active" data-color-name="Основной" data-color-img="{{ product.image.url }}">
+                        <img src="{{ product.image.url }}" alt="Основной">
+                    </div>
+                    {% for cv in product.color_variants.all %}
+                    <div class="product-color-thumb" data-color-name="{{ cv.name }}" data-color-img="{{ cv.image.url }}">
+                        <img src="{{ cv.image.url }}" alt="{{ cv.name }}">
+                        <span>{{ cv.name }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="product-detail__info" data-unit-price="{{ product.price }}">
+                <span class="product-detail__category">{{ product.category.name }}</span>
+                <h1 class="product-detail__title">{{ product.name }}</h1>
+
+                <div class="product-detail__price-block">
+                    <span class="product-detail__price">{{ product.price|floatformat:0 }} ₽</span>
+                    {% if product.old_price %}
+                    <span class="product-detail__old-price">{{ product.old_price|floatformat:0 }} ₽</span>
+                    <span class="product-detail__discount">Экономия {{ product.discount_percent }}%</span>
+                    {% endif %}
+                </div>
+                <div class="product-detail__calc" id="detailCalc" style="display:none;">
+                    <div class="detail-calc__row">
+                        <span>Товар:</span>
+                        <span id="calcProductTotal">0 ₽</span>
+                    </div>
+                    <div class="detail-calc__row detail-calc__row--svc" id="calcSvcRow" style="display:none;">
+                        <span>Услуги:</span>
+                        <span id="calcSvcTotal">0 ₽</span>
+                    </div>
+                    <div class="detail-calc__row detail-calc__row--svc-details" id="calcSvcDetails"></div>
+                    <div class="detail-calc__row detail-calc__row--total">
+                        <span>Итого:</span>
+                        <strong id="calcGrandTotal">0 ₽</strong>
+                    </div>
+                </div>
+
+                <div class="product-detail__status">
+                    {% if product.is_available %}
+                    <span class="badge badge--success"><i class="fas fa-check"></i> В наличии</span>
+                    {% else %}
+                    <span class="badge badge--danger"><i class="fas fa-times"></i> Нет в наличии</span>
+                    {% endif %}
+                </div>
+
+                {% if product.size or product.country or product.colors %}
+                <div class="product-detail__specs">
+                    <h3>Характеристики</h3>
+                    <div class="specs-list">
+                        {% if product.size %}
+                        <div class="spec-row">
+                            <span class="spec-label"><i class="fas fa-ruler"></i> Размер</span>
+                            <span class="spec-value">{{ product.size }}</span>
+                        </div>
+                        {% endif %}
+                        {% if product.country %}
+                        <div class="spec-row">
+                            <span class="spec-label"><i class="fas fa-globe"></i> Производитель</span>
+                            <span class="spec-value">{{ product.country }}</span>
+                        </div>
+                        {% endif %}
+                        {% if product.colors %}
+                        <div class="spec-row">
+                            <span class="spec-label"><i class="fas fa-swatchbook"></i> Цвета</span>
+                            <span class="spec-value">
+                                {% for color in product.colors|split:"," %}
+                                <span class="color-tag">{{ color }}</span>
+                                {% endfor %}
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if product.description %}
+                <div class="product-detail__desc">
+                    <h3>Описание</h3>
+                    <p>{{ product.description }}</p>
+                </div>
+                {% endif %}
+
+                {% if product.has_colors %}
+                <div class="product-detail__color-select">
+                    <h3>Выберите цвет</h3>
+                    <div class="product-color-options" id="colorOptions">
+                        {% for cv in product.color_variants.all %}
+                        <label class="product-color-option {% if forloop.first %}product-color-option--active{% endif %}">
+                            <input type="radio" name="product_color" value="{{ cv.name }}" {% if forloop.first %}checked{% endif %}>
+                            <img src="{{ cv.image.url }}" alt="{{ cv.name }}">
+                            <span>{{ cv.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="product-detail__actions">
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" data-action="minus">−</button>
+                        <input type="number" value="1" min="1" max="99" class="quantity-input" id="productQty">
+                        <button class="quantity-btn" data-action="plus">+</button>
+                    </div>
+                    <button class="btn btn--primary btn--lg btn--add-cart" data-product-id="{{ product.pk }}" data-use-qty="true">
+                        <i class="fas fa-cart-plus"></i> Добавить в корзину
+                    </button>
+                </div>
+
+                {% if product.available_services.all %}
+                <div class="product-detail__services">
+                    <h3><i class="fas fa-magic"></i> Добавить услугу</h3>
+                    <div class="product-services-list">
+                        {% for svc in product.available_services.all %}
+                        <label class="product-service-option">
+                            <input type="checkbox" class="detail-svc-check"
+                                   data-svc-id="{{ svc.pk }}"
+                                   data-svc-price="{{ svc.price }}"
+                                   data-svc-pricing="{{ svc.pricing_type }}">
+                            <div class="product-service-option__card">
+                                <div class="product-service-option__icon"><i class="{{ svc.icon }}"></i></div>
+                                <div class="product-service-option__info">
+                                    <strong>{{ svc.name }}</strong>
+                                    {% if svc.description %}<span>{{ svc.description }}</span>{% endif %}
+                                </div>
+                                <div class="product-service-option__price" data-svc-price-label="{{ svc.pk }}">
+                                    +{{ svc.price|floatformat:0 }} ₽{% if svc.pricing_type == 'per_unit' %}/шт{% endif %}
+                                </div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="product-detail__features">
+                    <div class="product-feature">
+                        <i class="fas fa-truck"></i>
+                        <span>Доставка от 1 часа</span>
+                    </div>
+                    <div class="product-feature">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Гарантия качества</span>
+                    </div>
+                    <div class="product-feature">
+                        <i class="fas fa-clock"></i>
+                        <span>Долго держится* <small style="opacity:0.6">(при t до +23°)</small></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if related %}
+        <div class="related-products">
+            <h2 class="section__title" data-animate="fade-up">Похожие товары</h2>
+            <div class="products-grid">
+                {% for product in related %}
+                {% include 'shop/_product_card.html' %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    // Color gallery switching
+    const mainImg = document.getElementById('mainProductImage');
+    document.querySelectorAll('.product-color-thumb').forEach(thumb => {
+        thumb.addEventListener('click', () => {
+            document.querySelectorAll('.product-color-thumb').forEach(t => t.classList.remove('product-color-thumb--active'));
+            thumb.classList.add('product-color-thumb--active');
+            if (mainImg) mainImg.src = thumb.dataset.colorImg;
+            // Also select matching radio
+            const name = thumb.dataset.colorName;
+            const radio = document.querySelector(`input[name="product_color"][value="${name}"]`);
+            if (radio) { radio.checked = true; radio.closest('.product-color-option').click(); }
+        });
+    });
+
+    // Color option radio visual
+    document.querySelectorAll('.product-color-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+            document.querySelectorAll('.product-color-option').forEach(o => o.classList.remove('product-color-option--active'));
+            opt.classList.add('product-color-option--active');
+            // Switch main image
+            const img = opt.querySelector('img');
+            if (mainImg && img) mainImg.src = img.src;
+        });
+    });
+
+    const unitPrice = {{ product.price|stringformat:"g" }};
+    const qtyInput = document.getElementById('productQty');
+    const priceEl = document.querySelector('.product-detail__price');
+    const calcBlock = document.getElementById('detailCalc');
+    const calcProductTotal = document.getElementById('calcProductTotal');
+    const calcSvcRow = document.getElementById('calcSvcRow');
+    const calcSvcTotal = document.getElementById('calcSvcTotal');
+    const calcSvcDetails = document.getElementById('calcSvcDetails');
+    const calcGrandTotal = document.getElementById('calcGrandTotal');
+    const checks = document.querySelectorAll('.detail-svc-check');
+
+    function recalc() {
+        const qty = parseInt(qtyInput.value) || 1;
+        const productTotal = unitPrice * qty;
+        const showCalc = qty > 1 || document.querySelector('.detail-svc-check:checked');
+
+        let servicesTotal = 0;
+        let svcDetailsHtml = '';
+        let anyChecked = false;
+
+        checks.forEach(chk => {
+            const svcPrice = parseFloat(chk.dataset.svcPrice);
+            const pricing = chk.dataset.svcPricing;
+            const label = document.querySelector(`[data-svc-price-label="${chk.dataset.svcId}"]`);
+
+            if (pricing === 'per_unit') {
+                const svcItemTotal = svcPrice * qty;
+                if (label) label.textContent = '+' + Math.round(svcItemTotal).toLocaleString('ru-RU') + ' ₽ (' + Math.round(svcPrice) + '/шт)';
+            }
+
+            if (chk.checked) {
+                anyChecked = true;
+                const svcName = chk.closest('.product-service-option').querySelector('strong').textContent;
+                if (pricing === 'per_unit') {
+                    const svcItemTotal = svcPrice * qty;
+                    servicesTotal += svcItemTotal;
+                    svcDetailsHtml += `<div class="detail-calc__svc-line"><span>${svcName}</span><span>${Math.round(svcPrice)} ₽ × ${qty} = ${Math.round(svcItemTotal).toLocaleString('ru-RU')} ₽</span></div>`;
+                } else {
+                    servicesTotal += svcPrice;
+                    svcDetailsHtml += `<div class="detail-calc__svc-line"><span>${svcName}</span><span>${Math.round(svcPrice).toLocaleString('ru-RU')} ₽</span></div>`;
+                }
+            }
+        });
+
+        if (showCalc) {
+            calcBlock.style.display = '';
+            calcProductTotal.textContent = Math.round(productTotal).toLocaleString('ru-RU') + ' ₽';
+
+            if (anyChecked) {
+                calcSvcRow.style.display = '';
+                calcSvcTotal.textContent = Math.round(servicesTotal).toLocaleString('ru-RU') + ' ₽';
+                calcSvcDetails.innerHTML = svcDetailsHtml;
+                calcSvcDetails.style.display = '';
+            } else {
+                calcSvcRow.style.display = 'none';
+                calcSvcDetails.style.display = 'none';
+            }
+
+            const grand = Math.round(productTotal + servicesTotal);
+            calcGrandTotal.textContent = grand.toLocaleString('ru-RU') + ' ₽';
+            calcGrandTotal.classList.remove('price-bump');
+            void calcGrandTotal.offsetWidth;
+            calcGrandTotal.classList.add('price-bump');
+        } else {
+            calcBlock.style.display = 'none';
+        }
+    }
+
+    // Listen to everything via delegation
+    document.addEventListener('click', (e) => {
+        const qtyBtn = e.target.closest('.product-detail__actions .quantity-btn');
+        if (qtyBtn) setTimeout(recalc, 10);
+    });
+
+    // Service checkboxes - use click on label since checkbox is hidden
+    document.querySelectorAll('.product-service-option').forEach(label => {
+        label.addEventListener('click', () => setTimeout(recalc, 0));
+    });
+
+    if (qtyInput) qtyInput.addEventListener('input', recalc);
+
+    recalc();
+
+    // Replace the add-to-cart button to remove old listeners from initCart
+    const origBtn = document.querySelector('.product-detail__actions .btn--add-cart');
+    if (origBtn) {
+        const newBtn = origBtn.cloneNode(true);
+        origBtn.parentNode.replaceChild(newBtn, origBtn);
+
+        newBtn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const productId = this.dataset.productId;
+            const qty = parseInt(qtyInput.value) || 1;
+
+            // Collect checked services BEFORE anything resets
+            const svcsToAdd = [];
+            document.querySelectorAll('.detail-svc-check:checked').forEach(chk => {
+                svcsToAdd.push({
+                    id: chk.dataset.svcId,
+                    qty: chk.dataset.svcPricing === 'per_unit' ? qty : 1,
+                });
+            });
+
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            this.disabled = true;
+
+            const token = (document.querySelector('[name=csrfmiddlewaretoken]') || {}).value || '';
+            const headers = { 'Content-Type': 'application/json', 'X-CSRFToken': token };
+
+            // 1. Add product
+            const colorRadio = document.querySelector('input[name="product_color"]:checked');
+            const selectedColor = colorRadio ? colorRadio.value : '';
+            const res = await fetch('/cart/add/', { method: 'POST', headers, body: JSON.stringify({ product_id: productId, quantity: qty, color: selectedColor }) });
+            const data = await res.json();
+
+            // 2. Add services
+            for (const svc of svcsToAdd) {
+                await fetch('/cart/add-service/', { method: 'POST', headers, body: JSON.stringify({ service_id: svc.id, quantity: svc.qty, note: '{{ product.name|escapejs }}' }) });
+            }
+
+            // 3. Update UI
+            const badge = document.getElementById('cartBadge');
+            if (badge) {
+                badge.textContent = data.cart_count;
+                badge.classList.remove('bump');
+                void badge.offsetWidth;
+                badge.classList.add('bump');
+            }
+
+            showToast(svcsToAdd.length > 0 ? 'Товар и услуги добавлены в корзину' : (data.message || 'Добавлено в корзину'));
+
+            // Reset
+            sessionStorage.removeItem('qty_' + productId);
+            qtyInput.value = 1;
+            document.querySelectorAll('.detail-svc-check').forEach(c => { c.checked = false; });
+            updateCardPrice(qtyInput);
+            recalc();
+
+            this.innerHTML = '<i class="fas fa-check"></i> Добавлено!';
+            const btn = this;
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-cart-plus"></i> Добавить в корзину';
+                btn.disabled = false;
+            }, 1300);
+        });
+    }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'management/base_mgmt.html' %}
+
+{% block title %}Заказы{% endblock %}
+{% block page_title %}Заказы{% endblock %}
+
+{% block content %}
+<div class="mgmt-card">
+    <div class="mgmt-card__header">
+        <h2>Все заказы ({{ orders|length }})</h2>
+        <form method="post" action="{% url 'accounts:mgmt_orders_cleanup' %}" style="display:flex; gap:8px; align-items:center;" onsubmit="return confirm('Удалить все заказы старше указанного срока?')">
+            {% csrf_token %}
+            <select name="days" class="input" style="width:auto; padding:6px 12px; font-size:0.85rem;">
+                <option value="30">Старше 30 дней</option>
+                <option value="60">Старше 60 дней</option>
+                <option value="90">Старше 90 дней</option>
+                <option value="180">Старше 180 дней</option>
+                <option value="365">Старше 1 года</option>
+            </select>
+            <button class="btn btn--sm btn--danger"><i class="fas fa-broom"></i> Очистить</button>
+        </form>
+    </div>
+    <div class="mgmt-table-wrap">
+        <table class="mgmt-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Клиент</th>
+                    <th>Email</th>
+                    <th>Телефон</th>
+                    <th>Сумма</th>
+                    <th>Статус</th>
+                    <th>Дата</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>{{ order.pk }}</strong></td>
+                    <td>{{ order.full_name }}</td>
+                    <td>{{ order.email }}</td>
+                    <td>{{ order.phone }}</td>
+                    <td><strong>{{ order.total_price|floatformat:0 }} ₽</strong></td>
+                    <td><span class="order-status order-status--{{ order.status }}">{{ order.get_status_display }}</span></td>
+                    <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                    <td class="mgmt-actions">
+                        <a href="{% url 'accounts:mgmt_order_detail' order.pk %}" class="btn btn--sm btn--outline">Подробнее</a>
+                        <form method="post" action="{% url 'accounts:mgmt_order_delete' order.pk %}" class="inline-form" onsubmit="return confirm('Удалить заказ #{{ order.pk }}?')">
+                            {% csrf_token %}
+                            <button class="btn btn--sm btn--danger"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" class="mgmt-table__empty">Заказов пока нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

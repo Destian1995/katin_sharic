@@ -1,0 +1,93 @@
+{% extends 'management/base_mgmt.html' %}
+
+{% block title %}Настройки редактора{% endblock %}
+{% block page_title %}Настройки редактора{% endblock %}
+
+{% block content %}
+<div class="mgmt-editor-grid">
+
+    <!-- Materials -->
+    <div class="mgmt-card">
+        <div class="mgmt-card__header">
+            <h2><i class="fas fa-layer-group"></i> Материалы</h2>
+        </div>
+        <div class="mgmt-editor-items">
+            {% for m in materials %}
+            <div class="mgmt-editor-item">
+                <strong>{{ m.name }}</strong>
+                <code>{{ m.code }}</code>
+                <form method="post" action="{% url 'accounts:mgmt_editor_del_material' m.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button class="btn btn--sm btn--danger"><i class="fas fa-times"></i></button>
+                </form>
+            </div>
+            {% empty %}
+            <p style="color:var(--gray);">Нет материалов</p>
+            {% endfor %}
+        </div>
+        <form method="post" action="{% url 'accounts:mgmt_editor_add_material' %}" class="mgmt-editor-add">
+            {% csrf_token %}
+            <input type="text" name="name" class="input" placeholder="Название (напр. Перламутр)" required>
+            <input type="number" name="order" class="input" placeholder="№" value="0" style="width:60px;">
+            <button class="btn btn--primary btn--sm"><i class="fas fa-plus"></i></button>
+        </form>
+    </div>
+
+    <!-- Sizes -->
+    <div class="mgmt-card">
+        <div class="mgmt-card__header">
+            <h2><i class="fas fa-ruler"></i> Размеры</h2>
+        </div>
+        <div class="mgmt-editor-items">
+            {% for s in sizes %}
+            <div class="mgmt-editor-item">
+                <strong>{{ s.label }}</strong>
+                <span style="color:var(--gray);">{{ s.value }}px</span>
+                <form method="post" action="{% url 'accounts:mgmt_editor_del_size' s.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button class="btn btn--sm btn--danger"><i class="fas fa-times"></i></button>
+                </form>
+            </div>
+            {% empty %}
+            <p style="color:var(--gray);">Нет размеров</p>
+            {% endfor %}
+        </div>
+        <form method="post" action="{% url 'accounts:mgmt_editor_add_size' %}" class="mgmt-editor-add">
+            {% csrf_token %}
+            <input type="text" name="label" class="input" placeholder="25 см" required>
+            <input type="number" name="value" class="input" placeholder="px" required style="width:70px;">
+            <input type="number" name="order" class="input" placeholder="№" value="0" style="width:60px;">
+            <button class="btn btn--primary btn--sm"><i class="fas fa-plus"></i></button>
+        </form>
+    </div>
+
+    <!-- Colors -->
+    <div class="mgmt-card">
+        <div class="mgmt-card__header">
+            <h2><i class="fas fa-swatchbook"></i> Цвета</h2>
+        </div>
+        <div class="mgmt-editor-items">
+            {% for c in colors %}
+            <div class="mgmt-editor-item">
+                <span class="mgmt-color-dot" style="background:{{ c.hex_code }};"></span>
+                <strong>{{ c.name }}</strong>
+                <code>{{ c.hex_code }}</code>
+                <form method="post" action="{% url 'accounts:mgmt_editor_del_color' c.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button class="btn btn--sm btn--danger"><i class="fas fa-times"></i></button>
+                </form>
+            </div>
+            {% empty %}
+            <p style="color:var(--gray);">Нет цветов</p>
+            {% endfor %}
+        </div>
+        <form method="post" action="{% url 'accounts:mgmt_editor_add_color' %}" class="mgmt-editor-add">
+            {% csrf_token %}
+            <input type="text" name="name" class="input" placeholder="Название" required>
+            <input type="color" name="hex_code" value="#ff6b8a" style="width:50px; height:38px; border:none; cursor:pointer;">
+            <input type="number" name="order" class="input" placeholder="№" value="0" style="width:60px;">
+            <button class="btn btn--primary btn--sm"><i class="fas fa-plus"></i></button>
+        </form>
+    </div>
+</div>
+{% endblock %}

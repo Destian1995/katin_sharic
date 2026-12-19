@@ -1,0 +1,403 @@
+{% extends 'base.html' %}
+
+{% block title %}Оформление заказа — Катин Шарик{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-header__title" data-animate="fade-up">Оформление <span class="gradient-text">заказа</span></h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="checkout-layout">
+            <form method="post" class="checkout-form" data-animate="fade-up">
+                {% csrf_token %}
+                <div class="form-card">
+                    <h3><i class="fas fa-user"></i> Контактные данные</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>ФИО *</label>
+                            <input type="text" name="full_name" class="input" required minlength="3"
+                                   pattern=".{3,}" title="Минимум 3 символа"
+                                   value="{% if user.is_authenticated %}{{ user.get_full_name }}{% endif %}"
+                                   placeholder="Иванов Иван Иванович" id="fieldName">
+                            <span class="field-error" id="errorName"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" name="email" class="input" required
+                                   pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}" title="Введите корректный email"
+                                   value="{% if user.is_authenticated %}{{ user.email }}{% endif %}"
+                                   placeholder="email@example.com" id="fieldEmail">
+                            <span class="field-error" id="errorEmail"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Телефон *</label>
+                            <input type="tel" name="phone" class="input" required
+                                   placeholder="+7 (___) ___-__-__" id="fieldPhone">
+                            <span class="field-error" id="errorPhone"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <h3><i class="fas fa-comments"></i> Предпочтительный способ связи</h3>
+                    <div class="contact-methods">
+                        <label class="contact-method">
+                            <input type="radio" name="contact_method" value="phone" checked>
+                            <div class="contact-method__card">
+                                <i class="fas fa-phone"></i>
+                                <span>Телефон</span>
+                            </div>
+                        </label>
+                        <label class="contact-method">
+                            <input type="radio" name="contact_method" value="telegram">
+                            <div class="contact-method__card">
+                                <i class="fab fa-telegram"></i>
+                                <span>Telegram</span>
+                            </div>
+                        </label>
+                        <label class="contact-method">
+                            <input type="radio" name="contact_method" value="vk">
+                            <div class="contact-method__card">
+                                <i class="fab fa-vk"></i>
+                                <span>ВКонтакте</span>
+                            </div>
+                        </label>
+                        <label class="contact-method">
+                            <input type="radio" name="contact_method" value="max">
+                            <div class="contact-method__card">
+                                <i class="fas fa-comment-dots"></i>
+                                <span>Max</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="form-group" id="messengerField" style="display:none; margin-top: 12px;">
+                        <label>Ваш ник / ссылка на профиль</label>
+                        <input type="text" name="messenger_contact" class="input" placeholder="@username или ссылка">
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <h3><i class="fas fa-map-marker-alt"></i> Адрес доставки</h3>
+                    <div class="form-group">
+                        <label>Адрес *</label>
+                        <input type="text" name="address" id="addressInput" class="input" required placeholder="Улица, дом, квартира">
+                        <div id="zoneDetectLoading" style="display:none; margin-top:8px; color:var(--gray); font-size:0.875em;">
+                            <i class="fas fa-spinner fa-spin"></i> Определяем зону доставки…
+                        </div>
+                        <div id="zoneDetectResult" style="display:none; margin-top:8px; padding:10px 14px; border-radius:8px; font-size:0.9em;"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Комментарий к заказу</label>
+                        <textarea name="comment" class="input textarea" placeholder="Дополнительные пожелания..."></textarea>
+                    </div>
+                </div>
+
+                {% if delivery_zones %}
+                <div class="form-card">
+                    <h3><i class="fas fa-truck"></i> Дата и время доставки</h3>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar-alt"></i> Желаемые дата и время</label>
+                        <div class="delivery-time-input">
+                            <input type="date" class="input" name="delivery_date" id="deliveryDateInput" style="max-width:180px;">
+                            <input type="time" class="input" id="deliveryTimeInput" name="delivery_time" value="" style="max-width:140px;">
+                            <span class="delivery-tariff-badge" id="deliveryTariffBadge">
+                                {% if is_night %}🌙 Ночной тариф{% else %}☀️ Дневной тариф{% endif %}
+                            </span>
+                        </div>
+                        <small style="color: var(--gray);">Оставьте пустым для доставки «как можно скорее»</small>
+                    </div>
+                    <input type="hidden" name="delivery_zone_name" id="deliveryZoneName" value="">
+                    <input type="hidden" name="delivery_price" id="deliveryPrice" value="0">
+                </div>
+                {% endif %}
+
+                <div class="form-card">
+                    <h3><i class="fas fa-wallet"></i> Способ оплаты</h3>
+                    <div class="payment-methods">
+                        <label class="payment-method">
+                            <input type="radio" name="payment_method" value="sbp" checked>
+                            <div class="payment-method__card">
+                                <div class="payment-method__icon" style="background: linear-gradient(135deg, #6bcb77, #2d9a3e);"><i class="fas fa-mobile-alt"></i></div>
+                                <div class="payment-method__info">
+                                    <strong>Перевод по СБП</strong>
+                                    <span>Моментальный перевод по номеру телефона</span>
+                                </div>
+                            </div>
+                        </label>
+                        <label class="payment-method">
+                            <input type="radio" name="payment_method" value="cash">
+                            <div class="payment-method__card">
+                                <div class="payment-method__icon"><i class="fas fa-money-bill-wave"></i></div>
+                                <div class="payment-method__info">
+                                    <strong>Наличными при встрече</strong>
+                                    <span>Оплата при получении</span>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--lg btn--block">
+                    <i class="fas fa-arrow-right"></i> Оформить заказ
+                </button>
+            </form>
+
+            <div class="cart-summary" data-animate="fade-left">
+                <div class="summary-card">
+                    <h3>Ваш заказ</h3>
+                    {% for item in cart.items.all %}
+                    <div class="summary-item">
+                        <span>{{ item.product.name }} × {{ item.quantity }}</span>
+                        <span>{{ item.total_price|floatformat:0 }} ₽</span>
+                    </div>
+                    {% endfor %}
+                    {% for si in cart.service_items.all %}
+                    <div class="summary-item" style="color: var(--success);">
+                        <span><i class="fas fa-magic"></i> {{ si.service.name }}{% if si.service.pricing_type == 'per_unit' %} × {{ si.quantity }}{% endif %}</span>
+                        <span>{{ si.total_price|floatformat:0 }} ₽</span>
+                    </div>
+                    {% endfor %}
+                    <div class="summary-row" id="deliverySummaryRow" style="display:none;">
+                        <span>Доставка:</span>
+                        <span id="deliverySummaryPrice">0 ₽</span>
+                    </div>
+                    <div class="summary-row summary-row--total">
+                        <span>Итого:</span>
+                        <span id="checkoutTotal">{{ cart.total_price|floatformat:0 }} ₽</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const cartTotal = {{ cart.total_price|stringformat:"g" }};
+    const dayStart = {{ day_start }};
+    const dayEnd = {{ day_end }};
+    const timeInput = document.getElementById('deliveryTimeInput');
+    const tariffBadge = document.getElementById('deliveryTariffBadge');
+
+    let detectedZone = null;
+    let detectTimeout = null;
+
+    // ---- Time helpers ----
+    function getSelectedHour() {
+        if (!timeInput || !timeInput.value) return null;
+        return parseInt(timeInput.value.split(':')[0]);
+    }
+
+    function isNightForHour(h) {
+        if (h === null) return {{ is_night|yesno:"true,false" }};
+        return h < dayStart || h >= dayEnd;
+    }
+
+    // ---- Summary update ----
+    function updateSummary(price) {
+        const row = document.getElementById('deliverySummaryRow');
+        const summaryPrice = document.getElementById('deliverySummaryPrice');
+        const totalEl = document.getElementById('checkoutTotal');
+        if (price > 0) {
+            row.style.display = '';
+            summaryPrice.textContent = Math.round(price) + ' ₽';
+        } else {
+            row.style.display = 'none';
+        }
+        if (totalEl) totalEl.textContent = Math.round(cartTotal + price) + ' ₽';
+    }
+
+    // ---- Price recalculation based on detected zone + selected time ----
+    function recalcDelivery() {
+        const hour = getSelectedHour();
+        const night = isNightForHour(hour);
+
+        if (tariffBadge) {
+            tariffBadge.textContent = night ? '🌙 Ночной тариф' : '☀️ Дневной тариф';
+            tariffBadge.className = 'delivery-tariff-badge ' + (night ? 'night' : 'day');
+        }
+
+        if (!detectedZone) {
+            const zoneNameEl = document.getElementById('deliveryZoneName');
+            const zonePriceEl = document.getElementById('deliveryPrice');
+            if (zoneNameEl) zoneNameEl.value = '';
+            if (zonePriceEl) zonePriceEl.value = '0';
+            updateSummary(0);
+            return;
+        }
+
+        const price = night ? detectedZone.price_night : detectedZone.price_day;
+        const zoneNameEl = document.getElementById('deliveryZoneName');
+        const zonePriceEl = document.getElementById('deliveryPrice');
+        if (zoneNameEl) zoneNameEl.value = detectedZone.name;
+        if (zonePriceEl) zonePriceEl.value = price;
+
+        // Update price shown in zone result block
+        const priceLabel = document.getElementById('zoneResultPrice');
+        if (priceLabel) priceLabel.textContent = price > 0 ? Math.round(price) + ' ₽' : 'Бесплатно';
+
+        updateSummary(price);
+    }
+
+    // ---- Zone detection from address ----
+    function showZoneResult(zone, isNight) {
+        const el = document.getElementById('zoneDetectResult');
+        if (!el) return;
+        const price = isNight ? zone.price_night : zone.price_day;
+        const eta = zone.estimated_time ? ` · ${zone.estimated_time}` : '';
+        el.innerHTML =
+            `<span style="color:var(--success);font-weight:600;">✓ Зона: ${zone.name}</span>` +
+            `<span id="zoneResultPrice" style="margin-left:12px;font-weight:600;">${price > 0 ? Math.round(price) + ' ₽' : 'Бесплатно'}</span>` +
+            `<span style="color:var(--gray);margin-left:8px;">${eta}</span>`;
+        el.style.background = 'var(--success-light, rgba(107,203,119,.12))';
+        el.style.border = '1px solid var(--success, #6bcb77)';
+        el.style.display = '';
+    }
+
+    function showZoneNotFound() {
+        const el = document.getElementById('zoneDetectResult');
+        if (!el) return;
+        el.innerHTML = '<span style="color:var(--warning,#f0a500);">⚠ Зона не определена — стоимость доставки уточнит менеджер</span>';
+        el.style.background = 'rgba(240,165,0,.1)';
+        el.style.border = '1px solid var(--warning,#f0a500)';
+        el.style.display = '';
+    }
+
+    function hideZoneResult() {
+        const el = document.getElementById('zoneDetectResult');
+        if (el) el.style.display = 'none';
+    }
+
+    const addressInput = document.getElementById('addressInput');
+    if (addressInput) {
+        addressInput.addEventListener('input', function() {
+            const val = this.value.trim();
+            clearTimeout(detectTimeout);
+            hideZoneResult();
+            if (val.length < 5) {
+                detectedZone = null;
+                recalcDelivery();
+                return;
+            }
+            document.getElementById('zoneDetectLoading').style.display = '';
+            detectTimeout = setTimeout(() => {
+                fetch('{% url "shop:api_detect_zone" %}?address=' + encodeURIComponent(val))
+                    .then(r => r.json())
+                    .then(data => {
+                        document.getElementById('zoneDetectLoading').style.display = 'none';
+                        if (data.zone) {
+                            detectedZone = data.zone;
+                            showZoneResult(data.zone, data.is_night);
+                        } else {
+                            detectedZone = null;
+                            showZoneNotFound();
+                        }
+                        recalcDelivery();
+                    })
+                    .catch(() => {
+                        document.getElementById('zoneDetectLoading').style.display = 'none';
+                        detectedZone = null;
+                        recalcDelivery();
+                    });
+            }, 600);
+        });
+    }
+
+    // Recalculate price when delivery time changes
+    if (timeInput) timeInput.addEventListener('input', recalcDelivery);
+
+    // Set min date to today
+    const dateInput = document.getElementById('deliveryDateInput');
+    if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+    }
+
+    // Contact method toggle
+    const messengerField = document.getElementById('messengerField');
+    document.querySelectorAll('input[name="contact_method"]').forEach(r => {
+        r.addEventListener('change', () => {
+            messengerField.style.display = r.value !== 'phone' ? '' : 'none';
+        });
+    });
+
+    const phone = document.getElementById('fieldPhone');
+    const name = document.getElementById('fieldName');
+    const email = document.getElementById('fieldEmail');
+    const form = document.querySelector('.checkout-form');
+
+    // Phone mask: +7 (XXX) XXX-XX-XX
+    phone.addEventListener('input', function(e) {
+        let digits = e.target.value.replace(/\D/g, '');
+        if (digits.startsWith('8')) digits = '7' + digits.slice(1);
+        if (!digits.startsWith('7') && digits.length > 0) digits = '7' + digits;
+        digits = digits.substring(0, 11);
+
+        let formatted = '';
+        if (digits.length > 0) formatted = '+' + digits[0];
+        if (digits.length > 1) formatted += ' (' + digits.substring(1, 4);
+        if (digits.length >= 4) formatted += ') ';
+        if (digits.length > 4) formatted += digits.substring(4, 7);
+        if (digits.length > 7) formatted += '-' + digits.substring(7, 9);
+        if (digits.length > 9) formatted += '-' + digits.substring(9, 11);
+
+        e.target.value = formatted;
+        validateField(phone, 'errorPhone');
+    });
+
+    name.addEventListener('input', () => validateField(name, 'errorName'));
+    email.addEventListener('input', () => validateField(email, 'errorEmail'));
+
+    function validateField(field, errorId) {
+        const errorEl = document.getElementById(errorId);
+        let msg = '';
+        if (field === name) {
+            const val = field.value.trim();
+            if (val.length > 0 && val.length < 3) msg = 'Минимум 3 символа';
+        }
+        if (field === email) {
+            const val = field.value.trim();
+            if (val.length > 0 && !/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(val)) msg = 'Введите корректный email';
+        }
+        if (field === phone) {
+            const digits = field.value.replace(/\D/g, '');
+            if (digits.length > 0 && digits.length < 11) msg = 'Введите полный номер (11 цифр)';
+        }
+        errorEl.textContent = msg;
+        field.classList.toggle('input--error', !!msg);
+        field.classList.toggle('input--valid', !msg && field.value.trim().length > 0);
+    }
+
+    form.addEventListener('submit', function(e) {
+        let valid = true;
+        if (name.value.trim().length < 3) {
+            document.getElementById('errorName').textContent = 'Минимум 3 символа';
+            name.classList.add('input--error');
+            valid = false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email.value.trim())) {
+            document.getElementById('errorEmail').textContent = 'Введите корректный email';
+            email.classList.add('input--error');
+            valid = false;
+        }
+        const phoneDigits = phone.value.replace(/\D/g, '');
+        if (phoneDigits.length < 11) {
+            document.getElementById('errorPhone').textContent = 'Введите полный номер (11 цифр)';
+            phone.classList.add('input--error');
+            valid = false;
+        }
+        if (!valid) {
+            e.preventDefault();
+            const firstError = form.querySelector('.input--error');
+            if (firstError) firstError.focus();
+        }
+    });
+})();
+</script>
+{% endblock %}

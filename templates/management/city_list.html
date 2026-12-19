@@ -1,0 +1,136 @@
+{% extends 'management/base_mgmt.html' %}
+
+{% block title %}Города и улицы{% endblock %}
+{% block page_title %}Города и улицы{% endblock %}
+
+{% block content %}
+<!-- Add city -->
+<div class="mgmt-card">
+    <div class="mgmt-card__header">
+        <h2>Населённые пункты</h2>
+    </div>
+    <form method="post" action="{% url 'accounts:mgmt_city_create' %}" style="display:flex; gap:8px; margin-bottom:16px;">
+        {% csrf_token %}
+        <input type="text" name="name" class="input" placeholder="Название (напр. Саратов)" required>
+        <input type="number" name="order" class="input" value="0" style="width:70px;" placeholder="№">
+        <button class="btn btn--primary btn--sm"><i class="fas fa-plus"></i> Добавить</button>
+    </form>
+
+    <!-- Filters -->
+    <div class="mgmt-card" style="margin-bottom:16px; background: rgba(124,92,252,0.06); border: 1px solid rgba(124,92,252,0.15);">
+        <div class="mgmt-card__header" style="padding-bottom:8px;">
+            <h3><i class="fas fa-filter"></i> Фильтры</h3>
+            {% if has_filters %}
+            <a href="{% url 'accounts:mgmt_cities' %}" class="btn btn--sm btn--outline" style="font-size:12px;">
+                <i class="fas fa-times"></i> Сбросить
+            </a>
+            {% endif %}
+        </div>
+        <form method="get" action="" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+            <div style="flex:1; min-width:150px;">
+                <label style="font-size:12px; color:var(--gray); display:block; margin-bottom:4px;">Поиск по улице</label>
+                <input type="text" name="q" class="input" value="{{ filter_search }}" placeholder="Название улицы...">
+            </div>
+            <div style="min-width:150px;">
+                <label style="font-size:12px; color:var(--gray); display:block; margin-bottom:4px;">Город</label>
+                <select name="city" class="input" style="width:auto;">
+                    <option value="">Все города</option>
+                    {% for city in cities %}
+                    <option value="{{ city.pk }}" {% if filter_city == city.pk|stringformat:"d" %}selected{% endif %}>{{ city.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="min-width:180px;">
+                <label style="font-size:12px; color:var(--gray); display:block; margin-bottom:4px;">Зона доставки</label>
+                <select name="zone" class="input" style="width:auto;">
+                    <option value="">Все зоны</option>
+                    <option value="none" {% if filter_zone == "none" %}selected{% endif %}>Без зоны</option>
+                    {% for z in zones %}
+                    <option value="{{ z.pk }}" {% if filter_zone == z.pk|stringformat:"d" %}selected{% endif %}>{{ z.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="min-width:160px;">
+                <label style="font-size:12px; color:var(--gray); display:block; margin-bottom:4px;">Район города</label>
+                <select name="district" class="input" style="width:auto;">
+                    <option value="">Все районы</option>
+                    {% for d in districts %}
+                    <option value="{{ d }}" {% if filter_district == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="btn btn--primary btn--sm" style="height:38px;">
+                <i class="fas fa-search"></i> Найти
+            </button>
+        </form>
+    </div>
+
+    {% for city in cities %}
+    {% if city.filtered_streets or not has_filters %}
+    <div class="mgmt-card" style="margin-bottom:16px; background: rgba(124,92,252,0.03);">
+        <div class="mgmt-card__header">
+            <h3>
+                <i class="fas fa-city"></i> {{ city.name }}
+                <span style="color:var(--gray); font-weight:400;">
+                    {% if has_filters %}
+                    ({{ city.filtered_count }} из {{ city.streets.count }} улиц)
+                    {% else %}
+                    ({{ city.streets.count }} улиц)
+                    {% endif %}
+                </span>
+            </h3>
+            <div style="display:flex; gap:8px;">
+                <form method="post" action="{% url 'accounts:mgmt_city_load_streets' city.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button class="btn btn--sm btn--outline" onclick="this.innerHTML='<i class=\'fas fa-spinner fa-spin\'></i> Загрузка...'; this.disabled=true; this.form.submit();">
+                        <i class="fas fa-download"></i> Загрузить улицы из OSM
+                    </button>
+                </form>
+                <form method="post" action="{% url 'accounts:mgmt_city_delete' city.pk %}" class="inline-form" onsubmit="return confirm('Удалить город и все улицы?')">
+                    {% csrf_token %}
+                    <button class="btn btn--sm btn--danger"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
+        </div>
+
+        {% if city.filtered_streets %}
+        <form method="post" action="{% url 'accounts:mgmt_street_set_zone' %}">
+            {% csrf_token %}
+            <div style="display:flex; gap:8px; margin-bottom:12px; align-items:center; flex-wrap:wrap;">
+                <label class="mgmt-checkbox">
+                    <input type="checkbox" onchange="this.closest('form').querySelectorAll('input[name=street_ids]').forEach(c=>c.checked=this.checked)">
+                    <span>Выбрать все</span>
+                </label>
+                <select name="zone_id" class="input" style="width:auto; max-width:250px;">
+                    {% for z in zones %}
+                    <option value="{{ z.pk }}">{{ z.name }} (день {{ z.price_day|floatformat:0 }}₽ / ночь {{ z.price_night|floatformat:0 }}₽)</option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn--primary btn--sm"><i class="fas fa-save"></i> Назначить зону</button>
+            </div>
+            <div class="mgmt-table-wrap" style="max-height:500px; overflow-y:auto;">
+                <table class="mgmt-table">
+                    <thead><tr><th style="width:30px;"></th><th>Улица</th><th>Район</th><th>Зона</th></tr></thead>
+                    <tbody>
+                        {% for s in city.filtered_streets %}
+                        <tr>
+                            <td><input type="checkbox" name="street_ids" value="{{ s.pk }}"></td>
+                            <td>{{ s.name }}</td>
+                            <td>{% if s.district %}<span style="color:var(--gray); font-size:13px;">{{ s.district }}</span>{% else %}<span style="color:var(--gray);">—</span>{% endif %}</td>
+                            <td>{% if s.delivery_zone %}<span class="badge badge--success">{{ s.delivery_zone.name }}</span>{% else %}<span style="color:var(--gray);">—</span>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </form>
+        {% elif not has_filters %}
+        <p style="color:var(--gray);">Нажмите «Загрузить улицы из OSM» чтобы автоматически загрузить список улиц</p>
+        {% else %}
+        <p style="color:var(--gray);">Нет улиц по заданным фильтрам</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endblock %}

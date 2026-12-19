@@ -1,0 +1,46 @@
+{% extends 'management/base_mgmt.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="mgmt-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mgmt-form-grid">
+            <div class="form-group">
+                <label>Название *</label>
+                <input type="text" name="name" class="input" required value="{{ category.name|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Порядок сортировки</label>
+                <input type="number" name="order" class="input" min="0" value="{{ category.order|default:'0' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Изображение</label>
+                <input type="file" name="image" class="input" accept="image/*">
+                {% if category.image %}
+                <div class="mgmt-current-image">
+                    <img src="{{ category.image.url }}" alt="">
+                    <span>Текущее фото</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group mgmt-form-full">
+                <label>Описание</label>
+                <textarea name="description" class="input textarea">{{ category.description|default:'' }}</textarea>
+            </div>
+        </div>
+
+        <div class="mgmt-form-actions">
+            <button type="submit" class="btn btn--primary btn--lg">
+                <i class="fas fa-save"></i> Сохранить
+            </button>
+            <a href="{% url 'accounts:mgmt_categories' %}" class="btn btn--outline">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
